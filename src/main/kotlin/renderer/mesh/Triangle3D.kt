@@ -11,10 +11,10 @@ import java.awt.Graphics2D
 import java.awt.geom.Path2D
 
 data class Triangle3D(
-    var p1: Vector3 = Vector3(),
-    var p2: Vector3 = Vector3(),
-    var p3: Vector3 = Vector3(),
-    var color: Color = Color.DARK_GRAY
+        var p1: Vector3 = Vector3(),
+        var p2: Vector3 = Vector3(),
+        var p3: Vector3 = Vector3(),
+        var color: Color = Properties.DEFAULT_FILL_COLOR
 ): Drawable {
     override fun draw(g2d: Graphics2D) {
         val revert = g2d.transform

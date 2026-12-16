@@ -9,9 +9,9 @@ import renderer.mesh.Mesh3D
 
 class TestScene: Buildable {
     override fun build(
-        renderables: MutableList<Renderable>,
-        updatables: MutableList<Updatable>,
-        drawable: MutableList<Drawable>
+            renderables: MutableList<Renderable>,
+            updatables: MutableList<Updatable>,
+            drawable: MutableList<Drawable>
     ) {
         val test = Mesh3D.loadOBJ("teapot.obj", Vector3(0.0, 0.0, 10.0))
         val test2 = Mesh3D.loadOBJ("low_poly_sphere.obj", Vector3(10.0, 0.0, 10.0))

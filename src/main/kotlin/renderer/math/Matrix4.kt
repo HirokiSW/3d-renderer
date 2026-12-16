@@ -13,7 +13,9 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
         if (other !is Matrix4) return false
         return m.contentEquals(other.m)
     }
+
     override fun hashCode() = m.contentHashCode()
+
     override fun toString(): String {
         val rows = (0..3).map { row ->
             val values = (0..3).map { col -> "%.4f".format(this[row, col]) }
@@ -22,7 +24,9 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
         }
         return rows.joinToString("\n")
     }
+
     operator fun get(row: Int, col: Int): Double = m[row*4 + col]
+
     operator fun set(row: Int, col: Int, value: Double) { m[row*4 + col] = value }
 
     operator fun times(v: Vector3) = Vector3(
@@ -31,6 +35,7 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
         v.x*this[0, 2] + v.y*this[1, 2] + v.z*this[2, 2] + v.w*this[3, 2],
         v.x*this[0, 3] + v.y*this[1, 3] + v.z*this[2, 3] + v.w*this[3, 3]
     )
+
     operator fun times(m2: Matrix4): Matrix4 {
         val result = Matrix4()
         for (row in 0..3) {
@@ -61,12 +66,14 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
                 0.0, 0.0, depthOffset, 0.0
             ))
         }
+
         fun translation(pos: Vector3) = Matrix4(doubleArrayOf(
             1.0, 0.0, 0.0, 0.0,
             0.0, 1.0, 0.0, 0.0,
             0.0, 0.0, 1.0, 0.0,
             pos.x, pos.y, pos.z, 1.0
         ))
+
         fun scale(s: Double) = Matrix4(doubleArrayOf(
             s, 0.0, 0.0, 0.0,
             0.0, s, 0.0, 0.0,
@@ -84,6 +91,7 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
                 0.0, 0.0, 0.0, 1.0
             ))
         }
+
         fun rotationY(angRad: Double): Matrix4 {
             val c = cos(angRad)
             val s = sin(angRad)
@@ -94,6 +102,7 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
                 0.0, 0.0, 0.0, 1.0
             ))
         }
+
         fun rotationZ(angRad: Double): Matrix4 {
             val c = cos(angRad)
             val s = sin(angRad)
@@ -117,6 +126,7 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
                 0.0, 0.0, 0.0, 1.0
             ))
         }
+
         fun rotationTilt(newAxis: Vector3, worldAxis: Vector3): Matrix4 {
             val axis = worldAxis.cross(newAxis)
             if (axis.length() < 1e-6) return identity()

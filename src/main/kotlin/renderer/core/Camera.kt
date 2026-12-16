@@ -18,6 +18,7 @@ class Camera(var pos: Vector3 = Vector3()): Updatable {
         handleMovement(timeElapsedInMillis)
         handleRotation(timeElapsedInMillis)
     }
+
     private fun handleMovement(timeElapsedInMillis: Int) {
         val dt = timeElapsedInMillis/1000.0
         if (isMoving[Direction.RIGHT] == true)      move(right, speed*dt)
@@ -27,6 +28,7 @@ class Camera(var pos: Vector3 = Vector3()): Updatable {
         if (isMoving[Direction.FORWARD] == true)    move(forward, speed*dt)
         if (isMoving[Direction.BACKWARD] == true)   move(forward, -speed*dt)
     }
+
     private fun handleRotation(timeElapsedInMillis: Int) {
         val dt = timeElapsedInMillis/1000.0
         if (isRotating[Direction.RIGHT] == true)    yaw(rotSpeed*dt)
@@ -40,21 +42,25 @@ class Camera(var pos: Vector3 = Vector3()): Updatable {
     private fun move(axis: Vector3, displacement: Double) {
         pos += axis*displacement
     }
+
     private fun pitch(angularDisplacement: Double) {
         forward = forward.rotate(right, angularDisplacement)
         up = up.rotate(right, angularDisplacement)
         normalizeAxes()
     }
+
     private fun yaw(angularDisplacement: Double) {
         forward = forward.rotate(up, angularDisplacement)
         right = right.rotate(up, angularDisplacement)
         normalizeAxes()
     }
+
     private fun roll(angularDisplacement: Double) {
         right = right.rotate(forward, angularDisplacement)
         up = up.rotate(forward, angularDisplacement)
         normalizeAxes()
     }
+
     private fun normalizeAxes() {
         forward = forward.normalize()
         right = up.cross(forward).normalize()

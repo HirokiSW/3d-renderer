@@ -6,8 +6,8 @@ import renderer.math.Vector3
 import renderer.utility.Projector
 
 class Mesh3D(
-    var pos : Vector3 = Vector3(),
-    val tris: MutableList<Triangle3D> = mutableListOf<Triangle3D>()
+        var pos : Vector3 = Vector3(),
+        val tris: MutableList<Triangle3D> = mutableListOf<Triangle3D>()
 ): Renderable {
     var axis = Vector3.worldUp()
     var referenceAxis = Vector3.worldUp()

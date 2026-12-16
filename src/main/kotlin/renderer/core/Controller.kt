@@ -29,6 +29,7 @@ class Controller(val pov: Camera): KeyListener {
             KeyEvent.VK_3     -> RenderMode.switchTo(RenderMode.LIGHT)
         }
     }
+
     override fun keyReleased(e: KeyEvent?) {
         when (e?.keyCode) {
             KeyEvent.VK_D     -> pov.isMoving[Direction.RIGHT]      = false
