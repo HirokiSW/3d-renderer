@@ -1,5 +1,6 @@
 package renderer.utility
 
+import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.constants.Screen
 import renderer.core.Camera
@@ -24,7 +25,7 @@ object Projector {
         for (tri in tris) {
             val isFacingCamera = (tri.centroid() - pov.pos).dot(tri.normal()) < 0.0
             val triView = tri.copy()
-            if (isFacingCamera || RenderMode.current == RenderMode.WIREFRAME || RenderMode.current >= RenderMode.LIGHT) {
+            if (isFacingCamera || !Properties.CULLED_MODES.contains(RenderMode.current)) {
                 triView *= Matrix4.view(pov)
                 culled.addAll(Clipper.depthClip(triView))
             }

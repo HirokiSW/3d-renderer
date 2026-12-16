@@ -12,15 +12,17 @@ import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
 
 object ZBuffer: Drawable {
-    private val depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
-    val image = BufferedImage(Screen.WIDTH, Screen.HEIGHT, BufferedImage.TYPE_INT_ARGB)
-    private val pixels = (image.raster.dataBuffer as DataBufferInt).data
+    private var depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
+    var image = BufferedImage(Screen.WIDTH, Screen.HEIGHT, BufferedImage.TYPE_INT_ARGB)
+    private var pixels = (image.raster.dataBuffer as DataBufferInt).data
 
     override fun draw(g2d: Graphics2D) {
         g2d.drawImage(image, 0, 0, null)
     }
 
     fun clear() {
+        if (Screen.WIDTH <= 0 || Screen.HEIGHT <= 0) return
+        if (image.width != Screen.WIDTH || image.height != Screen.HEIGHT) resize()
         depth.fill(Double.MAX_VALUE)
         pixels.fill(0x00000000)
     }
@@ -64,5 +66,11 @@ object ZBuffer: Drawable {
 
     private fun edgeFunction(a: Vector3, b: Vector3, px: Double, py: Double): Double {
         return (b.x - a.x)*(py - a.y) - (b.y - a.y)*(px - a.x)
+    }
+
+    private fun resize() {
+        depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
+        image = BufferedImage(Screen.WIDTH, Screen.HEIGHT, BufferedImage.TYPE_INT_ARGB)
+        pixels = (image.raster.dataBuffer as DataBufferInt).data
     }
 }

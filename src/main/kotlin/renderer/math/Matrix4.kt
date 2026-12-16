@@ -136,16 +136,6 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
             return world
         }
 
-        fun camera(pov: Camera): Matrix4 {
-            val right = pov.right; val up = pov.up; val forward = pov.forward
-            val pos = pov.pos
-            return Matrix4(doubleArrayOf(
-                right.x, right.y, right.z, 0.0,
-                up.x, up.y, up.z, 0.0,
-                forward.x, forward.y, forward.z, 0.0,
-                pos.x, pos.y, pos.z, 1.0
-            ))
-        }
         fun view(pov: Camera): Matrix4 {
             val right = pov.right; val up = pov.up; val forward = pov.forward
             val pos = pov.pos

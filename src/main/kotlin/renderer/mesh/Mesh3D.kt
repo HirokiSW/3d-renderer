@@ -34,18 +34,20 @@ class Mesh3D(
 
             val vectorCache = mutableListOf<Vector3>()
             stream.bufferedReader().forEachLine { line ->
-                val data = line.trim().split(" ")
-                when (data[0]) {
-                    "v" -> vectorCache.add(Vector3(
-                        data[1].toDouble(),
-                        data[2].toDouble(),
-                        data[3].toDouble()
-                    ))
-                    "f" -> mesh.tris.add(Triangle3D(
-                        vectorCache[data[1].toInt() - 1],
-                        vectorCache[data[2].toInt() - 1],
-                        vectorCache[data[3].toInt() - 1]
-                    ))
+                val data = line.trim().split(Regex("\\s+"))
+                if (data.size >= 4) {
+                    when (data[0]) {
+                        "v" -> vectorCache.add(Vector3(
+                            data[1].toDouble(),
+                            data[2].toDouble(),
+                            data[3].toDouble()
+                        ))
+                        "f" -> mesh.tris.add(Triangle3D(
+                            vectorCache[data[1].substringBefore("/").toInt() - 1],
+                            vectorCache[data[2].substringBefore("/").toInt() - 1],
+                            vectorCache[data[3].substringBefore("/").toInt() - 1]
+                        ))
+                    }
                 }
             }
             return mesh

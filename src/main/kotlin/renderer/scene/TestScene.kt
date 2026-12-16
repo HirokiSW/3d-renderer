@@ -14,6 +14,8 @@ class TestScene: Buildable {
         drawable: MutableList<Drawable>
     ) {
         val test = Mesh3D.loadOBJ("teapot.obj", Vector3(0.0, 0.0, 10.0))
+        val test2 = Mesh3D.loadOBJ("low_poly_sphere.obj", Vector3(10.0, 0.0, 10.0))
         renderables.add(test)
+        renderables.add(test2)
     }
 }

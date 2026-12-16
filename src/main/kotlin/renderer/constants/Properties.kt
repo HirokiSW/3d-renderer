@@ -9,4 +9,5 @@ object Properties {
     var DEFAULT_CAMERA_SPEED = 5.0
     var DEFAULT_CAMERA_ROT_SPEED = 1.0
     var INVERTED_PITCH = true
+    val CULLED_MODES = listOf(RenderMode.SOLID)
 }
