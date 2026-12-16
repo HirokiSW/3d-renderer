@@ -1,0 +1,19 @@
+package renderer.scene
+
+import renderer.classifications.Buildable
+import renderer.classifications.Drawable
+import renderer.classifications.Renderable
+import renderer.classifications.Updatable
+import renderer.math.Vector3
+import renderer.mesh.Mesh3D
+
+class TestScene: Buildable {
+    override fun build(
+        renderables: MutableList<Renderable>,
+        updatables: MutableList<Updatable>,
+        drawable: MutableList<Drawable>
+    ) {
+        val test = Mesh3D.loadOBJ("teapot.obj", Vector3(0.0, 0.0, 10.0))
+        renderables.add(test)
+    }
+}

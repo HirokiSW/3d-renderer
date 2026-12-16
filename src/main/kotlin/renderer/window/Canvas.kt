@@ -9,6 +9,7 @@ import renderer.constants.RenderMode
 import renderer.constants.Screen
 import renderer.core.Camera
 import renderer.core.Controller
+import renderer.core.Light
 import renderer.mesh.Triangle3D
 import renderer.scene.TestScene
 import renderer.utility.ZBuffer
@@ -26,6 +27,7 @@ class Canvas: JComponent() {
     val drawables = mutableListOf<Drawable>()
     val updatables = mutableListOf<Updatable>()
     val buildables = mutableListOf<Buildable>()
+    val lights = mutableListOf<Light>()
 
     init {
         preferredSize = Dimension(Screen.WIDTH, Screen.HEIGHT)
@@ -56,7 +58,7 @@ class Canvas: JComponent() {
         renderables.forEach { rdr -> allTris.addAll(rdr.trisToRender(pov)) }
         if (RenderMode.current >= RenderMode.LIGHT) {
             ZBuffer.clear()
-            allTris.forEach { ZBuffer.rasterize(it) }
+            allTris.forEach { ZBuffer.rasterize(it, lights) }
             ZBuffer.draw(g2d)
         } else {
             allTris.sortByDescending { it.viewDepth() }

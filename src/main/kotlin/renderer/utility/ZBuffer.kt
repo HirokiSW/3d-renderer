@@ -4,6 +4,7 @@ import renderer.classifications.Drawable
 import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.constants.Screen
+import renderer.core.Light
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
 import java.awt.Graphics2D
@@ -24,7 +25,7 @@ object ZBuffer: Drawable {
         pixels.fill(0x00000000)
     }
 
-    fun rasterize(tri: Triangle3D) {
+    fun rasterize(tri: Triangle3D, lights: MutableList<Light>) {
         val p1 = tri.p1; val p2 = tri.p2; val p3 = tri.p3
         val minX = maxOf(0, minOf(p1.x, p2.x, p3.x).toInt())
         val maxX = minOf(Screen.WIDTH - 1, maxOf(p1.x, p2.x, p3.x).toInt())
