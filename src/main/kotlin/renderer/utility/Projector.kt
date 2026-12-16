@@ -15,6 +15,7 @@ object Projector {
         val world = Matrix4.world(mesh)
         for (tri in tris) {
             val triWorld = tri.copy()
+            triWorld.color = mesh.color
             triWorld *= world
             transformed.add(triWorld)
         }

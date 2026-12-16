@@ -4,6 +4,7 @@ import renderer.classifications.Renderable
 import renderer.core.Camera
 import renderer.math.Vector3
 import renderer.utility.Projector
+import java.awt.Color
 
 class Mesh3D(
         var pos : Vector3 = Vector3(),
@@ -14,6 +15,7 @@ class Mesh3D(
     var spin = 0.0
     var pitch = 0.0; var yaw = 0.0; var roll = 0.0
     var scale = 1.0
+    var color = Color.GRAY
 
     override fun trisToRender(pov: Camera): MutableList<Triangle3D> {
         val transformedTris = Projector.transform(tris, this)
