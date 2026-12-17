@@ -17,7 +17,13 @@ data class Triangle3D(
         var color: Color = Properties.DEFAULT_FILL_COLOR,
         var worldNormal: Vector3 = Vector3(),
         var worldCentroid: Vector3 = Vector3(),
-        var emissive: Boolean = false
+        var emissive: Boolean = false,
+        var n1: Vector3 = Vector3(),
+        var n2: Vector3 = Vector3(),
+        var n3: Vector3 = Vector3(),
+        var wp1: Vector3 = Vector3(),
+        var wp2: Vector3 = Vector3(),
+        var wp3: Vector3 = Vector3()
 ): Drawable {
     var lightR = 0.0
     var lightG = 0.0

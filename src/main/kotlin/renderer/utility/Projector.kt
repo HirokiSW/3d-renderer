@@ -21,6 +21,12 @@ object Projector {
             triWorld.worldNormal = triWorld.normal()
             triWorld.worldCentroid = triWorld.centroid()
             triWorld.emissive = mesh.emissive
+            triWorld.n1 = rotateNormal(world, tri.n1)
+            triWorld.n2 = rotateNormal(world, tri.n2)
+            triWorld.n3 = rotateNormal(world, tri.n3)
+            triWorld.wp1 = triWorld.p1
+            triWorld.wp2 = triWorld.p2
+            triWorld.wp3 = triWorld.p3
             transformed.add(triWorld)
         }
         return transformed
@@ -72,5 +78,9 @@ object Projector {
     private fun tinted(c: Color, tint: Double): Color {
         if (tint == 1.0) return c
         return Color((c.red * tint).toInt(), (c.green * tint).toInt(), (c.blue * tint).toInt())
+    }
+
+    private fun rotateNormal(world: Matrix4, n: Vector3): Vector3 {
+        return (world*Vector3(n.x, n.y, n.z, 0.0)).normalize()
     }
 }

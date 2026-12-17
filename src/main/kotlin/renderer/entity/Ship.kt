@@ -13,7 +13,7 @@ class Ship(val mesh: Mesh3D, val pov: Camera): Updatable {
     var posFollow = 4.0
     var rotFollow = 6.0
     var effectFollow = 3.0
-    var pushAmount = 0.8
+    var pushAmount = 0.4
     var bankAmount = 0.35
     var yawAmount = 0.15
     var pitchAmount = 0.15
@@ -28,7 +28,7 @@ class Ship(val mesh: Mesh3D, val pov: Camera): Updatable {
 
     init {
         mesh.pos = pov.pos + offset
-        mesh.orientation = Matrix4.orientation(right, up, forward)
+        mesh.orientation = Matrix4.orientation(-right, up, -forward)
     }
 
     override fun updateObject(timeElapsedInMillis: Int) {

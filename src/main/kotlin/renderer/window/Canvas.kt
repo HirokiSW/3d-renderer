@@ -21,6 +21,7 @@ import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.RenderingHints
 import javax.swing.JComponent
+import kotlin.math.abs
 
 class Canvas: JComponent() {
     val pov = Camera()

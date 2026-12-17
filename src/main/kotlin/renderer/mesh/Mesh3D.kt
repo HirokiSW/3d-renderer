@@ -43,23 +43,46 @@ class Mesh3D(
             }
 
             val vectorCache = mutableListOf<Vector3>()
+            val normalSums = mutableListOf<Vector3>()
+            val triIndices = mutableListOf<List<Int>>()
+            val minCross = 1e-9
             stream.bufferedReader().forEachLine { line ->
                 val data = line.trim().split(Regex("\\s+"))
                 if (data.size >= 4) {
                     when (data[0]) {
-                        "v" -> vectorCache.add(Vector3(
-                            data[1].toDouble(),
-                            data[2].toDouble(),
-                            data[3].toDouble()
-                        ))
+                        "v" -> {
+                            vectorCache.add(Vector3(
+                                data[1].toDouble(),
+                                data[2].toDouble(),
+                                data[3].toDouble()
+                            ))
+                            normalSums.add(Vector3())
+                        }
                         "f" -> {
-                            val vertices = data.drop(1).map { vectorCache[it.substringBefore("/").toInt() - 1] }
-                            for (i in 1..vertices.size - 2) {
-                                mesh.tris.add(Triangle3D(vertices[0], vertices[i], vertices[i + 1]))
+                            val ids = data.drop(1).map { it.substringBefore("/").toInt() - 1 }
+                            for (i in 1..ids.size - 2) {
+                                val a = ids[0]
+                                val b = ids[i]
+                                val c = ids[i + 1]
+                                val tri = Triangle3D(vectorCache[a], vectorCache[b], vectorCache[c])
+                                val faceNormal = (tri.p2 - tri.p1).cross(tri.p3 - tri.p1)
+                                if (faceNormal.length() > minCross) {
+                                    normalSums[a] = normalSums[a] + faceNormal
+                                    normalSums[b] = normalSums[b] + faceNormal
+                                    normalSums[c] = normalSums[c] + faceNormal
+                                    mesh.tris.add(tri)
+                                    triIndices.add(listOf(a, b, c))
+                                }
                             }
                         }
                     }
                 }
+            }
+            for ((i, tri) in mesh.tris.withIndex()) {
+                val ids = triIndices[i]
+                tri.n1 = normalSums[ids[0]].normalize()
+                tri.n2 = normalSums[ids[1]].normalize()
+                tri.n3 = normalSums[ids[2]].normalize()
             }
             return mesh
         }
