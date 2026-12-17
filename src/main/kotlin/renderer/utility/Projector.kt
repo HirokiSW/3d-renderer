@@ -15,12 +15,15 @@ object Projector {
         val world = Matrix4.world(mesh)
         for (tri in tris) {
             val triWorld = tri.copy()
-            triWorld.color = mesh.color
             triWorld *= world
+            triWorld.color = mesh.color
+            triWorld.worldNormal = triWorld.normal()
+            triWorld.worldCentroid = triWorld.centroid()
             transformed.add(triWorld)
         }
         return transformed
     }
+
     fun cull(tris: MutableList<Triangle3D>, pov: Camera): MutableList<Triangle3D> {
         val culled = mutableListOf<Triangle3D>()
         for (tri in tris) {
@@ -33,6 +36,7 @@ object Projector {
         }
         return culled
     }
+
     fun project(tris: MutableList<Triangle3D>): MutableList<Triangle3D> {
         val projected = mutableListOf<Triangle3D>()
         for (tri in tris) {
@@ -53,6 +57,7 @@ object Projector {
         tri.p2 = Vector3(tri.p2.x*w2, tri.p2.y*w2, tri.p2.z*w2, w2)
         tri.p3 = Vector3(tri.p3.x*w3, tri.p3.y*w3, tri.p3.z*w3, w3)
     }
+
     private fun scaleToScreen(tri: Triangle3D) {
         tri.p1.x = (tri.p1.x + 1.0)*0.5*Screen.WIDTH
         tri.p2.x = (tri.p2.x + 1.0)*0.5*Screen.WIDTH

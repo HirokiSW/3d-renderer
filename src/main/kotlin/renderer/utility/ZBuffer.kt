@@ -7,6 +7,7 @@ import renderer.constants.Screen
 import renderer.core.Light
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
+import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
@@ -37,6 +38,12 @@ object ZBuffer: Drawable {
         val area = edgeFunction(p1, p2, p3.x, p3.y)
         if (area == 0.0) return
 
+        val base = if (RenderMode.current == RenderMode.COLOR) tri.color else Properties.DEFAULT_FILL_COLOR
+        for (light in lights) {
+            light.lightUp(tri)
+        }
+        val litColor = shade(base, tri)
+
         for (y in minY..maxY) {
             for (x in minX..maxX) {
                 val px = x + 0.5
@@ -53,12 +60,8 @@ object ZBuffer: Drawable {
 
                 val idx = y*Screen.WIDTH + x
                 if (z < depth[idx]) {
-                    depth[idx]  = z
-                    when (RenderMode.current) {
-                        RenderMode.LIGHT -> pixels[idx] = Properties.DEFAULT_FILL_COLOR.rgb
-                        RenderMode.COLOR -> pixels[idx] = tri.color.rgb
-                        else -> { }
-                    }
+                    depth[idx] = z
+                    pixels[idx] = litColor
                 }
             }
         }
@@ -66,6 +69,13 @@ object ZBuffer: Drawable {
 
     private fun edgeFunction(a: Vector3, b: Vector3, px: Double, py: Double): Double {
         return (b.x - a.x)*(py - a.y) - (b.y - a.y)*(px - a.x)
+    }
+
+    private fun shade(base: Color, tri: Triangle3D): Int {
+        val r = (base.red*minOf(1.0, tri.lightR)).toInt()
+        val g = (base.green*minOf(1.0, tri.lightG)).toInt()
+        val b = (base.blue*minOf(1.0, tri.lightB)).toInt()
+        return Color(r, g, b).rgb
     }
 
     private fun resize() {

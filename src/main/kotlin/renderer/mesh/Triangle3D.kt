@@ -14,8 +14,20 @@ data class Triangle3D(
         var p1: Vector3 = Vector3(),
         var p2: Vector3 = Vector3(),
         var p3: Vector3 = Vector3(),
-        var color: Color = Properties.DEFAULT_FILL_COLOR
+        var color: Color = Properties.DEFAULT_FILL_COLOR,
+        var worldNormal: Vector3 = Vector3(),
+        var worldCentroid: Vector3 = Vector3()
 ): Drawable {
+    var lightR = 0.0
+    var lightG = 0.0
+    var lightB = 0.0
+
+    fun addLighting(lightColor: Color, amount: Double) {
+        lightR += lightColor.red/255.0*amount
+        lightG += lightColor.green/255.0*amount
+        lightB += lightColor.blue/255.0*amount
+    }
+
     override fun draw(g2d: Graphics2D) {
         val revert = g2d.transform
         val path = Path2D.Double()

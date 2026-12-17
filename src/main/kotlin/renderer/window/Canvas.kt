@@ -36,7 +36,7 @@ class Canvas: JComponent() {
         addKeyListener(player)
         updatables.add(pov)
         buildables.add(TestScene())
-        buildables.forEach { it.build(renderables, updatables, drawables) }
+        buildables.forEach { it.build(renderables, updatables, drawables, lights) }
     }
 
     override fun paintComponent(g: Graphics) {

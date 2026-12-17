@@ -1,10 +1,10 @@
 package renderer.mesh
 
 import renderer.classifications.Renderable
+import renderer.constants.Properties
 import renderer.core.Camera
 import renderer.math.Vector3
 import renderer.utility.Projector
-import java.awt.Color
 
 class Mesh3D(
         var pos : Vector3 = Vector3(),
@@ -15,7 +15,7 @@ class Mesh3D(
     var spin = 0.0
     var pitch = 0.0; var yaw = 0.0; var roll = 0.0
     var scale = 1.0
-    var color = Color.GRAY
+    var color = Properties.DEFAULT_FILL_COLOR
 
     override fun trisToRender(pov: Camera): MutableList<Triangle3D> {
         val transformedTris = Projector.transform(tris, this)
@@ -44,11 +44,12 @@ class Mesh3D(
                             data[2].toDouble(),
                             data[3].toDouble()
                         ))
-                        "f" -> mesh.tris.add(Triangle3D(
-                            vectorCache[data[1].substringBefore("/").toInt() - 1],
-                            vectorCache[data[2].substringBefore("/").toInt() - 1],
-                            vectorCache[data[3].substringBefore("/").toInt() - 1]
-                        ))
+                        "f" -> {
+                            val vertices = data.drop(1).map { vectorCache[it.substringBefore("/").toInt() - 1] }
+                            for (i in 1..vertices.size - 2) {
+                                mesh.tris.add(Triangle3D(vertices[0], vertices[i], vertices[i + 1]))
+                            }
+                        }
                     }
                 }
             }
