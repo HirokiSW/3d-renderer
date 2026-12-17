@@ -38,7 +38,8 @@ object Clipper {
                 vectorsIntersectingPlane(plane, insidePoints[0], outsidePoints[1]),
                 tri.color,
                 tri.worldNormal,
-                tri.worldCentroid
+                tri.worldCentroid,
+                tri.emissive
             ))
             2 -> {
                 val sharedPoint = vectorsIntersectingPlane(plane, insidePoints[0], outsidePoints[0])
@@ -48,7 +49,8 @@ object Clipper {
                     sharedPoint,
                     tri.color,
                     tri.worldNormal,
-                    tri.worldCentroid
+                    tri.worldCentroid,
+                    tri.emissive
                 ))
                 trisClipped.add(Triangle3D(
                     insidePoints[1],
@@ -56,7 +58,8 @@ object Clipper {
                     vectorsIntersectingPlane(plane, insidePoints[1], outsidePoints[0]),
                     tri.color,
                     tri.worldNormal,
-                    tri.worldCentroid
+                    tri.worldCentroid,
+                    tri.emissive
                 ))
             }
             3 -> trisClipped.add(tri)

@@ -16,11 +16,13 @@ data class Triangle3D(
         var p3: Vector3 = Vector3(),
         var color: Color = Properties.DEFAULT_FILL_COLOR,
         var worldNormal: Vector3 = Vector3(),
-        var worldCentroid: Vector3 = Vector3()
+        var worldCentroid: Vector3 = Vector3(),
+        var emissive: Boolean = false
 ): Drawable {
     var lightR = 0.0
     var lightG = 0.0
     var lightB = 0.0
+    var tint = 1.0
 
     fun addLighting(lightColor: Color, amount: Double) {
         lightR += lightColor.red/255.0*amount

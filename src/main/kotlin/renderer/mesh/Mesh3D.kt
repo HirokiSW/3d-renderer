@@ -3,8 +3,10 @@ package renderer.mesh
 import renderer.classifications.Renderable
 import renderer.constants.Properties
 import renderer.core.Camera
+import renderer.math.Matrix4
 import renderer.math.Vector3
 import renderer.utility.Projector
+import kotlin.random.Random
 
 class Mesh3D(
         var pos : Vector3 = Vector3(),
@@ -16,6 +18,12 @@ class Mesh3D(
     var pitch = 0.0; var yaw = 0.0; var roll = 0.0
     var scale = 1.0
     var color = Properties.DEFAULT_FILL_COLOR
+    var emissive = false
+    var orientation: Matrix4? = null
+
+    fun varyShading(amount: Double) {
+        for (tri in tris) tri.tint = 1.0 - Random.nextDouble()*amount
+    }
 
     override fun trisToRender(pov: Camera): MutableList<Triangle3D> {
         val transformedTris = Projector.transform(tris, this)

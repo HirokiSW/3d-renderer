@@ -39,10 +39,10 @@ object ZBuffer: Drawable {
         if (area == 0.0) return
 
         val base = if (RenderMode.current == RenderMode.COLOR) tri.color else Properties.DEFAULT_FILL_COLOR
-        for (light in lights) {
-            light.lightUp(tri)
+        if (!tri.emissive) {
+            for (light in lights) light.lightUp(tri)
         }
-        val litColor = shade(base, tri)
+        val litColor = if (tri.emissive) base.rgb else shade(base, tri)
 
         for (y in minY..maxY) {
             for (x in minX..maxX) {

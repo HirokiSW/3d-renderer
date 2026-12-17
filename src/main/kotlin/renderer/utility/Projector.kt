@@ -8,6 +8,7 @@ import renderer.math.Matrix4
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
 import renderer.mesh.Triangle3D
+import java.awt.Color
 
 object Projector {
     fun transform(tris: MutableList<Triangle3D>, mesh: Mesh3D): MutableList<Triangle3D> {
@@ -16,9 +17,10 @@ object Projector {
         for (tri in tris) {
             val triWorld = tri.copy()
             triWorld *= world
-            triWorld.color = mesh.color
+            triWorld.color = tinted(mesh.color, tri.tint)
             triWorld.worldNormal = triWorld.normal()
             triWorld.worldCentroid = triWorld.centroid()
+            triWorld.emissive = mesh.emissive
             transformed.add(triWorld)
         }
         return transformed
@@ -65,5 +67,10 @@ object Projector {
         tri.p1.y = (1.0 - tri.p1.y)*0.5*Screen.HEIGHT
         tri.p2.y = (1.0 - tri.p2.y)*0.5*Screen.HEIGHT
         tri.p3.y = (1.0 - tri.p3.y)*0.5*Screen.HEIGHT
+    }
+
+    private fun tinted(c: Color, tint: Double): Color {
+        if (tint == 1.0) return c
+        return Color((c.red * tint).toInt(), (c.green * tint).toInt(), (c.blue * tint).toInt())
     }
 }

@@ -5,12 +5,14 @@ import renderer.classifications.Drawable
 import renderer.classifications.Renderable
 import renderer.classifications.Updatable
 import renderer.constants.Perspective
+import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.constants.Screen
 import renderer.core.Camera
 import renderer.core.Controller
 import renderer.core.Light
 import renderer.mesh.Triangle3D
+import renderer.scene.SolarSystemScene
 import renderer.scene.TestScene
 import renderer.utility.ZBuffer
 import java.awt.Color
@@ -35,7 +37,8 @@ class Canvas: JComponent() {
         requestFocusInWindow()
         addKeyListener(player)
         updatables.add(pov)
-        buildables.add(TestScene())
+        buildables.add(SolarSystemScene(pov))
+        // buildables.add(TestScene(pov))
         buildables.forEach { it.build(renderables, updatables, drawables, lights) }
     }
 
@@ -47,7 +50,7 @@ class Canvas: JComponent() {
         val revert = g2d.transform
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF)
         g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED)
-        g2d.background = Color.WHITE
+        g2d.background = Properties.BACKGROUND_COLOR
         g2d.clearRect(0, 0, width, height)
         renderGraphics(g2d)
         g2d.transform = revert

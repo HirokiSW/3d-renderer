@@ -134,14 +134,26 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
             return rotationSpin(axis.normalize(), angRad)
         }
 
+        fun orientation(right: Vector3, up: Vector3, forward: Vector3) = Matrix4(doubleArrayOf(
+            right.x, right.y, right.z, 0.0,
+            up.x, up.y, up.z, 0.0,
+            forward.x, forward.y, forward.z, 0.0,
+            0.0, 0.0, 0.0, 1.0
+        ))
+
         fun world(mesh: Mesh3D): Matrix4 {
             var world = identity()
             world *= scale(mesh.scale)
-            world *= rotationTilt(mesh.axis, mesh.referenceAxis)
-            world *= rotationSpin(mesh.axis, mesh.spin)
-            world *= rotationY(mesh.yaw)
-            world *= rotationX(mesh.pitch)
-            world *= rotationZ(mesh.roll)
+            val orientation = mesh.orientation
+            if (orientation != null) {
+                world *= orientation
+            } else {
+                world *= rotationTilt(mesh.axis, mesh.referenceAxis)
+                world *= rotationSpin(mesh.axis, mesh.spin)
+                world *= rotationY(mesh.yaw)
+                world *= rotationX(mesh.pitch)
+                world *= rotationZ(mesh.roll)
+            }
             world *= translation(mesh.pos)
             return world
         }
