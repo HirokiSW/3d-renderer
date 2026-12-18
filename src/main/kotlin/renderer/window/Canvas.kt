@@ -61,6 +61,7 @@ class Canvas: JComponent() {
         val allTris = mutableListOf<Triangle3D>()
         renderables.forEach { rdr -> allTris.addAll(rdr.trisToRender(pov)) }
         if (RenderMode.current >= RenderMode.LIGHT) {
+            allTris.sortBy { it.viewDepth() }
             ZBuffer.clear()
             allTris.forEach { ZBuffer.rasterize(it, lights) }
             ZBuffer.draw(g2d)

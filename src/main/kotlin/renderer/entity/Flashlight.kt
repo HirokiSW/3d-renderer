@@ -9,9 +9,9 @@ class Flashlight(
         val pov: Camera,
         lights: MutableList<Light>,
         angRad: Double = 0.2,
-        range: Double = 120.0,
+        range: Double = 60.0,
         color: Color = Color(255, 245, 220),
-        intensity: Double = 1.5
+        intensity: Double = 0.4
 ): Updatable {
     var offsetRight = 0.0
     var offsetUp = 0.0

@@ -11,6 +11,7 @@ import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
+import kotlin.math.sqrt
 
 object ZBuffer: Drawable {
     private var depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
@@ -37,12 +38,16 @@ object ZBuffer: Drawable {
 
         val area = edgeFunction(p1, p2, p3.x, p3.y)
         if (area == 0.0) return
+        val n1 = tri.n1; val n2 = tri.n2; val n3 = tri.n3
+        val q1 = tri.wp1; val q2 = tri.wp2; val q3 = tri.wp3
 
-        val base = if (RenderMode.current == RenderMode.COLOR) tri.color else Properties.DEFAULT_FILL_COLOR
-        if (!tri.emissive) {
+        val base = if (RenderMode.current >= RenderMode.COLOR) tri.color else Properties.DEFAULT_FILL_COLOR
+        val smooth = (RenderMode.current == RenderMode.SMOOTH) && !tri.emissive
+        var flatColor = base.rgb
+        if (!tri.emissive && !smooth) {
             for (light in lights) light.lightUp(tri)
+            flatColor = shade(base, tri.lightR, tri.lightG, tri.lightB)
         }
-        val litColor = if (tri.emissive) base.rgb else shade(base, tri)
 
         for (y in minY..maxY) {
             for (x in minX..maxX) {
@@ -61,21 +66,46 @@ object ZBuffer: Drawable {
                 val idx = y*Screen.WIDTH + x
                 if (z < depth[idx]) {
                     depth[idx] = z
-                    pixels[idx] = litColor
+                    if (smooth) {
+                        val a1 = w1*p1.w
+                        val a2 = w2*p2.w
+                        val a3 = w3*p3.w
+                        val nx = n1.x*a1 + n2.x*a2 + n3.x*a3
+                        val ny = n1.y*a1 + n2.y*a2 + n3.y*a3
+                        val nz = n1.z*a1 + n2.z*a2 + n3.z*a3
+                        val nLength = sqrt(nx*nx + ny*ny + nz*nz)
+                        val inv = if (nLength == 0.0) 0.0 else 1.0/nLength
+                        val wx = (q1.x*a1 + q2.x*a2 + q3.x*a3)/oneOverW
+                        val wy = (q1.y*a1 + q2.y*a2 + q3.y*a3)/oneOverW
+                        val wz = (q1.z*a1 + q2.z*a2 + q3.z*a3)/oneOverW
+                        var r = 0.0
+                        var g = 0.0
+                        var b = 0.0
+                        for (light in lights) {
+                            val amount = light.amountAt(nx*inv, ny*inv, nz*inv, wx, wy, wz)
+                            r += light.colorR*amount
+                            g += light.colorG*amount
+                            b += light.colorB*amount
+                        }
+                        pixels[idx] = shade(base, r, g, b)
+                    } else {
+                        pixels[idx] = flatColor
+                    }
                 }
             }
         }
     }
 
-    private fun edgeFunction(a: Vector3, b: Vector3, px: Double, py: Double): Double {
-        return (b.x - a.x)*(py - a.y) - (b.y - a.y)*(px - a.x)
+    private fun shade(base: Color, r: Double, g: Double, b: Double): Int {
+        return Color(
+            (base.red*minOf(1.0, r)).toInt(),
+            (base.green*minOf(1.0, g)).toInt(),
+            (base.blue*minOf(1.0, b)).toInt()
+        ).rgb
     }
 
-    private fun shade(base: Color, tri: Triangle3D): Int {
-        val r = (base.red*minOf(1.0, tri.lightR)).toInt()
-        val g = (base.green*minOf(1.0, tri.lightG)).toInt()
-        val b = (base.blue*minOf(1.0, tri.lightB)).toInt()
-        return Color(r, g, b).rgb
+    private fun edgeFunction(a: Vector3, b: Vector3, px: Double, py: Double): Double {
+        return (b.x - a.x)*(py - a.y) - (b.y - a.y)*(px - a.x)
     }
 
     private fun resize() {
