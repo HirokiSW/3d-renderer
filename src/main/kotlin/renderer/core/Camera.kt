@@ -19,6 +19,15 @@ class Camera(var pos: Vector3 = Vector3()): Updatable {
         handleRotation(timeElapsedInMillis)
     }
 
+    fun reset() {
+        pos = Vector3()
+        right = Vector3.worldRight()
+        up = Vector3.worldUp()
+        forward = Vector3.worldForward()
+        speed = Properties.DEFAULT_CAMERA_SPEED
+        rotSpeed = Properties.DEFAULT_CAMERA_ROT_SPEED
+    }
+
     private fun handleMovement(timeElapsedInMillis: Int) {
         val dt = timeElapsedInMillis/1000.0
         if (isMoving[Direction.RIGHT] == true)      move(right, speed*dt)

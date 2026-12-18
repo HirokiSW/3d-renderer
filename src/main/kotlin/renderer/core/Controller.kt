@@ -29,6 +29,7 @@ class Controller(val pov: Camera): KeyListener {
             KeyEvent.VK_3     -> RenderMode.switchTo(RenderMode.LIGHT)
             KeyEvent.VK_4     -> RenderMode.switchTo(RenderMode.COLOR)
             KeyEvent.VK_5     -> RenderMode.switchTo(RenderMode.SMOOTH)
+            KeyEvent.VK_6     -> Properties.NEXT_SCENE_REQUESTED = true
         }
     }
 

@@ -12,6 +12,7 @@ import renderer.core.Camera
 import renderer.core.Controller
 import renderer.core.Light
 import renderer.mesh.Triangle3D
+import renderer.scene.MountainsScene
 import renderer.scene.SolarSystemScene
 import renderer.scene.TestScene
 import renderer.utility.ZBuffer
@@ -31,16 +32,27 @@ class Canvas: JComponent() {
     val updatables = mutableListOf<Updatable>()
     val buildables = mutableListOf<Buildable>()
     val lights = mutableListOf<Light>()
+    private var sceneIndex = 0
 
     init {
         preferredSize = Dimension(Screen.WIDTH, Screen.HEIGHT)
         isFocusable = true
         requestFocusInWindow()
         addKeyListener(player)
-        updatables.add(pov)
         buildables.add(SolarSystemScene(pov))
-        // buildables.add(TestScene(pov))
-        buildables.forEach { it.build(renderables, updatables, drawables, lights) }
+        buildables.add(TestScene(pov))
+        buildables.add(MountainsScene(pov))
+        loadScene()
+    }
+
+    private fun loadScene() {
+        renderables.clear()
+        drawables.clear()
+        updatables.clear()
+        lights.clear()
+        pov.reset()
+        updatables.add(pov)
+        buildables[sceneIndex].build(renderables, updatables, drawables, lights)
     }
 
     override fun paintComponent(g: Graphics) {
@@ -73,6 +85,14 @@ class Canvas: JComponent() {
     }
 
     fun updatePositions(timeElapsedInMillis: Int) {
+        if (Properties.NEXT_SCENE_REQUESTED) { toggleScene() }
         updatables.forEach { it.updateObject(timeElapsedInMillis) }
+        updatables.forEach { it.updateObject(timeElapsedInMillis) }
+    }
+
+    private fun toggleScene() {
+        Properties.NEXT_SCENE_REQUESTED = false
+        sceneIndex = (sceneIndex + 1) % buildables.size
+        loadScene()
     }
 }
