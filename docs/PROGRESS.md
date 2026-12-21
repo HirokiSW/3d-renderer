@@ -24,8 +24,8 @@
   - `Properties.NEXT_SCENE_REQUESTED = true; canvas.updatePositions(0)` advances scenes via the app's key-6 path; `Canvas.updatePositions(0)` also syncs the TestScene/Mountains flashlight to a posed camera without moving anything.
 
 ## S1: Toolchain spike (2026-12-22)
-- Result: done (all local acceptance checks pass; live Pages hello-world deferred and documented because the repo is not publicly readable / Pages is not enabled)
-- Commits: `3e2b3b6` `build: add Gradle KMP multi-module skeleton`, `5f99996` `docs: record S1 toolchain spike progress`, `184538c` `ci: queue Pages deployments instead of cancelling in-progress runs` (all on `kmp-web`); push/follow-up docs commit at the tip
+- Result: done (all local acceptance checks pass and live GitHub Pages hello-world verified)
+- Commits: `3e2b3b6` `build: add Gradle KMP multi-module skeleton`, `5f99996` `docs: record S1 toolchain spike progress`, `184538c` `ci: queue Pages deployments instead of cancelling in-progress runs` (all on `kmp-web`); push/follow-up docs commits at the tip
 - Verified:
   - Official docs checks (2026-12-22): Kotlin Gradle plugin 2.3.10 compatibility table supports Gradle 7.6.3–9.0.0; Gradle Java compatibility matrix says Java 23 requires Gradle 8.10+ (Java 24 requires 8.14+). Chose Gradle 8.14.3, which runs on local JDK 23.0.1+11-39.
   - Bootstrapped wrapper with downloaded `gradle-8.14.3-bin.zip` (`gradle wrapper --gradle-version 8.14.3 --distribution-type bin`); `.\gradlew.bat --version` reports Gradle 8.14.3, Launcher JVM 23.0.1.
@@ -36,21 +36,19 @@
   - `.\gradlew.bat :webApp:jsBrowserDevelopmentRun` -> served `http://localhost:8080/` (HTTP 200); headless Chrome DOM showed `<p id="hello">Hello from shared (JVM + JS)!</p>`.
   - `.\gradlew.bat :webApp:jsBrowserDistribution` -> created `webApp/build/dist/js/productionExecutable/` with `index.html`, `renderer.js`, `renderer.js.map`. Copied to temp `/sub/`, served with `python -m http.server`; `/sub/` and `/sub/renderer.js` both HTTP 200; headless Chrome showed the shared greeting.
   - `git push -u origin kmp-web` succeeded; `git ls-remote origin` shows `refs/heads/kmp-web` matching local. `git ls-files -s gradlew` -> mode `100755`; `git ls-files --eol gradlew` -> `i/lf w/lf` (runnable on Linux CI).
-  - Hosting: authenticated GitHub API confirms `HirokiSW/3d-renderer` is `private=true` / `visibility=private`; unauthenticated API/HTML 404 and `https://hirokisw.github.io/3d-renderer/` returns 404. GitHub Actions run 50867834487 (sha `5f99996`) succeeded in the Ubuntu `build` job (checkout, Temurin 21, setup-gradle, `:webApp:jsBrowserDistribution`, upload artifact) and failed in the `deploy` job at `actions/deploy-pages@v5` with HTTP 404 "Ensure GitHub Pages has been enabled" (`/pages` API is 404 too).
+  - Hosting: the user made `HirokiSW/3d-renderer` public and enabled GitHub Pages (Source: GitHub Actions). GitHub Actions run 50868497718 (sha `769504c`) completed `success`: Ubuntu `build` job (checkout, Temurin 21, setup-gradle, `:webApp:jsBrowserDistribution`, upload artifact) and `deploy` job (`actions/deploy-pages@v5`). `https://hirokisw.github.io/3d-renderer/` returns HTTP 200, `/renderer.js` returns 200 (2,287 bytes), and headless Chrome showed `<p id="hello">Hello from shared (JVM + JS)!</p>`.
 - Deviations from the plan:
-  - Live Pages hello-world is deferred to S15 as allowed by Work step 7: repo is private and Pages is not enabled. Added the minimal `.github/workflows/deploy-pages.yml` (triggered by `kmp-web` pushes and `workflow_dispatch`) ready for when Pages is enabled. Action versions checked via GitHub API on 2026-12-22: `actions/checkout@v7`, `actions/setup-java@v6` (Temurin 21), `gradle/actions/setup-gradle@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`.
+  - Added the minimal `.github/workflows/deploy-pages.yml` (triggered by `kmp-web` pushes and `workflow_dispatch`). Action versions checked via GitHub API on 2026-12-22: `actions/checkout@v7`, `actions/setup-java@v6` (Temurin 21), `gradle/actions/setup-gradle@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`.
   - Reviewer follow-up: `concurrency.cancel-in-progress` changed from `true` to `false` (commit `184538c`) so a push does not cancel an in-flight Pages deployment; the earlier run 50867537356 was cancelled that way. `gradlew` executable bit/LF endings were already correct (`100755`, `i/lf`).
   - First `.\gradlew.bat build` failed in `:kotlinNpmInstall` with Yarn `ENETUNREACH` fetching a tarball; a retry stalled in the same task with `--ignore-scripts --network-concurrency 1 --mutex network`. Running Yarn install manually in `build/js` without those flags finished in 22s and generated `yarn.lock`; subsequent Gradle builds and the clean build with empty Yarn cache succeeded. Recorded in `docs/TOOLCHAIN.md`.
   - Set JVM target 17 explicitly in the S1 skeleton (`jvmApp` and `shared` JVM target), so S2 does not need to choose again.
   - `kotlinx-browser` not added (checked and not required on Kotlin 2.3.10 JS stdlib).
   - Workflow file was included in the single S1 `build:` commit; Appendix F listed only `build: add Gradle KMP multi-module skeleton`.
-- Open questions for the user:
-  - `HirokiSW/3d-renderer` is currently private. For the public GitHub Pages demo in the plan, make the repo public (GitHub Pages on private repos depends on the plan/Pages availability); or confirm a different hosting setup.
-  - Please enable GitHub Pages (Source: GitHub Actions) and, if prompted, allow branch `kmp-web` in the `github-pages` environment; otherwise confirm live deploy stays deferred to S15. The workflow build job already passes; only the deploy step fails with "Ensure GitHub Pages has been enabled".
+- Open questions for the user: none
 - Notes for the next session:
   - Branch `kmp-web` now has S0 baseline + S1 skeleton. Use `.\gradlew.bat` in PowerShell on Windows (Gradle 8.14.3, Kotlin 2.3.10, local JDK 23; CI uses Temurin 21).
   - `.gitignore` adds `.gradle/`, `**/node_modules/`, `local.properties`; `kotlin-js-store/` is tracked and must stay tracked.
   - Current `jvmApp` main is the hello-world `renderer.MainKt`; S2 should `git mv` the original `src/main/kotlin/renderer/**` and `src/main/resources/models/**` into `jvmApp/src/main/...`, replace the skeleton `Main.kt` appropriately, and keep the explicit JVM 17 target.
   - `webApp` already sets `outputFileName = "renderer.js"` and has `index.html` referencing `renderer.js`; S9 will add full web config/assets.
   - `shared` currently only contains `renderer/Hello.kt`; S7 will move the pure renderer code there.
-  - `docs/TOOLCHAIN.md` has exact versions, commands, Yarn issue, `kotlinx-browser` finding, `kotlin-js-store` docs quote, CI run result, and hosting status.
+  - `docs/TOOLCHAIN.md` has exact versions, commands, Yarn issue, `kotlinx-browser` finding, `kotlin-js-store` docs quote, CI run result, and live hosting verification.
