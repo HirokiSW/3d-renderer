@@ -28,6 +28,14 @@ java -cp "target/baseline-tool.jar;src/main/resources" BaselineDumpKt
 The tool was run twice; `baseline/hashes.txt` and `baseline/motion.txt` were
 byte-identical between runs.
 
+> **S2 update (2026-12-22):** the JVM sources and models moved into the `jvmApp`
+> Gradle module (`jvmApp/src/main/kotlin/renderer/**` and
+> `jvmApp/src/main/resources/models/**`), and `pom.xml` was removed. The
+> commands above are the historical S0 record; for the current build-and-run
+> command see the header comment in `tools/BaselineDump.kt` and the S2 entry
+> in `docs/PROGRESS.md`. Run the tool in a scratch directory so the unseeded
+> `SolarSystemScene` PNGs do not overwrite `baseline/`.
+
 ## How the frames were generated
 
 - The tool sets `Screen.WIDTH = 640`, `Screen.HEIGHT = 360`, and
