@@ -35,6 +35,14 @@ byte-identical between runs.
 > command see the header comment in `tools/BaselineDump.kt` and the S2 entry
 > in `docs/PROGRESS.md`. Run the tool in a scratch directory so the unseeded
 > `SolarSystemScene` PNGs do not overwrite `baseline/`.
+>
+> **S2 scene cleanup (2026-12-22, user request):** `TestScene` is now a
+> placeholder with only `low_poly_sphere.obj` (teapot and flashlight removed),
+> and `MountainsScene`, `Flashlight`, `teapot.obj` and `mountains.obj` were
+> deleted. The S0 `test_*` hashes/PNGs and `mountains_start_*` PNGs are kept
+> as **historical references only** and are not reproducible against the
+> current app. `solar_start_*` visual references and the motion baseline still
+> hold. See `docs/PROGRESS.md` (S2) for details.
 
 ## How the frames were generated
 

@@ -73,3 +73,28 @@
   - `shared` still has only `renderer/Hello.kt`; `jvmApp` depends on `:shared`.
   - `pom.xml` is gone; only Gradle builds remain.
   - To re-verify hashes before S8 tests exist: build with `.\gradlew.bat :jvmApp:build`, compile `tools/BaselineDump.kt` against the jvmApp/shared class dirs with `kotlinc`, copy it to a temp dir, and run it there; compare generated `hashes.txt` and `motion.txt` with `baseline/`.
+
+### Additional S2 user-requested change: scene cleanup (2026-12-22)
+- Result: done
+- Commits: `chore: remove test scene teapot/flashlight and MountainsScene` (code/assets), `docs: record S2 scene cleanup and baseline impact` (docs)
+- **IMPORTANT for every later session (S3-S16):** the user asked for this during S2, overriding the "no visual changes during the port" rule for this one change. The app now has **2 scenes, not 3**:
+  - `Canvas.buildables` is `[SolarSystemScene, TestScene]` only. Key `6` alternates between them (SolarSystem -> TestScene -> SolarSystem). Do not re-add `MountainsScene`.
+  - `TestScene` is now a near-empty **placeholder** until the user creates a new showcase scene: only the `low_poly_sphere.obj` mesh at `Vector3(10.0, 0.0, 10.0)` plus its existing lights (green ambient 0.2, light-gray directional 0.3, white point light at `(0, 5, 5)` with range 30, intensity 1.0). The teapot and the `Flashlight` were removed from it.
+  - `Flashlight.kt` (entity) was removed because it had no remaining callers. `MountainsScene.kt` was deleted.
+  - Deleted OBJ files: `teapot.obj` and `mountains.obj`. Remaining models in `jvmApp/src/main/resources/models/`: `low_poly_sphere.obj`, `planet_ring.obj`, `ship.obj`.
+  - User plans to add a new presentable scene later; `TestScene` stays as the placeholder in the meantime. Do not add renderer features or scenes as part of the port.
+- Baseline impact (critical for S8 and any parity checks):
+  - The S0 `baseline/test_*` hashes and PNGs are **historical only** now: TestScene no longer matches them (teapot and flashlight removed). Do not expect S8 golden tests or later smoke checks to reproduce `baseline/hashes.txt` against the current app. S8 must either capture a new golden set from the post-cleanup app or drop TestScene goldens per the user's direction; record the choice in `docs/PROGRESS.md`.
+  - The S0 `baseline/mountains_start_*.png` images refer to the deleted `MountainsScene` and can never be reproduced again; they stay as history only.
+  - `baseline/solar_start_*.png` remain valid visual references (unseeded randomness, visual only) and the S0 motion baseline still holds: startup scene is still `SolarSystemScene` with camera `(0.0, 20.0, -70.0)` after 40 x 25 ms W updates.
+  - `tools/BaselineDump.kt` still compiles, but its `captureMountainsScene()` now wraps key 6 back to `SolarSystemScene` (only 2 buildables) and its TestScene hashes will not match S0. S8 should move/delete/replace it as planned.
+- Verified:
+  - `.\gradlew.bat :jvmApp:build` -> BUILD SUCCESSFUL (after deleting `MountainsScene.kt`, `Flashlight.kt`, `teapot.obj`, `mountains.obj`; no other references remained).
+  - Offscreen temp check: fresh `Canvas`, cycled the key-6 path 4 times -> scene alternates SolarSystem/TestScene, all 5 modes render in both scenes with no exceptions, no "Model not found" message. Render of TestScene in LIGHT shows only the sphere on the right side (at x=10) over black.
+  - `git ls-files` confirms only `low_poly_sphere.obj`, `planet_ring.obj`, `ship.obj` remain in `jvmApp/src/main/resources/models/` and `jvmApp/build/resources/main/models/` contains the same 3.
+- Deviations from the plan:
+  - Renderer content changed during S2 at the user's explicit request (overrides global rule 1 for this one change): removed teapot + Flashlight from TestScene, removed MountainsScene and the unused `teapot.obj`/`mountains.obj`, removed now-unused `Flashlight.kt`, reduced `Canvas.buildables` to 2 scenes.
+  - Later sessions' parity matrices in the plan ("3 scenes x 5 modes") must be read as "2 scenes x 5 modes" until the user adds the new scene.
+- Open questions for the user: none
+- Notes for the next session:
+  - S3 (`Color` replacement): `Flashlight` and `MountainsScene` no longer exist, so the `java.awt.Color` replacement list is the remaining files (`Properties`, `Light`, `Projector`, `ZBuffer`, `Triangle3D`, `TestScene`, `SolarSystemScene`, `Canvas` etc.) plus any search hits; do not recreate the deleted classes.
