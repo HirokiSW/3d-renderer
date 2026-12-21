@@ -52,3 +52,23 @@
   - `webApp` already sets `outputFileName = "renderer.js"` and has `index.html` referencing `renderer.js`; S9 will add full web config/assets.
   - `shared` currently only contains `renderer/Hello.kt`; S7 will move the pure renderer code there.
   - `docs/TOOLCHAIN.md` has exact versions, commands, Yarn issue, `kotlinx-browser` finding, `kotlin-js-store` docs quote, CI run result, and live hosting verification.
+
+## S2: Move to Gradle, JVM only (2026-12-22)
+- Result: done
+- Commits: `3212349` `build: move JVM app into Gradle module`, `49a81f9` `chore: remove Maven build` (both on `kmp-web`)
+- Verified:
+  - On `kmp-web` (clean tree before start). `git rm` the S1 hello-world `jvmApp/src/main/kotlin/renderer/Main.kt`, then `git mv src/main/kotlin/renderer/Main.kt` and all subdirectories (`classifications`, `constants`, `core`, `entity`, `math`, `mesh`, `scene`, `utility`, `window`) into `jvmApp/src/main/kotlin/renderer/`, and `git mv src/main/resources/models` into `jvmApp/src/main/resources/models`. `git diff --cached --summary` shows 36 renames at 100%; `git ls-files src` is empty.
+  - Package names unchanged; renderer sources/binary content unchanged (only `Main.kt` replaced the hello-world). `jvmApp/build.gradle.kts` from S1 already had `application { mainClass.set("renderer.MainKt") }` and JVM 17 target, so no build file change was needed. JVM target stays 17 (chosen in S1).
+  - `.\gradlew.bat :jvmApp:build` -> BUILD SUCCESSFUL. Resources land in `jvmApp/build/resources/main/models/` (all 5 OBJ files).
+  - Baseline verification: compiled `tools/BaselineDump.kt` with `kotlinc-jvm 2.3.21` against `jvmApp/build/classes/kotlin/main`, `shared/build/classes/kotlin/jvm/main` (run from a scratch dir in the temp folder so the repo `baseline/` was not overwritten), classpath added `jvmApp/build/resources/main`. Ran twice: `hashes.txt` and `motion.txt` identical between runs and identical to the committed S0 `baseline/hashes.txt` (9 TestScene LIGHT/COLOR/SMOOTH hashes) and `baseline/motion.txt` (final pos `(0.0, 20.0, -70.0)`).
+  - PNG comparison vs `baseline/`: TestScene 15/15 byte-identical, Mountains 5/5 byte-identical, SolarSystem 5/5 differ as expected (unseeded `Random` for stars/planets/orbits); visual check of `solar_start_light.png` shows the same scene.
+  - App launch smoke test: `.\gradlew.bat :jvmApp:installDist` then ran `jvmApp\build\install\jvmApp\bin\jvmApp.bat`; the GUI process stayed alive 8 s with empty stdout/stderr (no exceptions) and was then terminated. `.\gradlew.bat :jvmApp:run` also started the app and ran for 20 s until terminated by the test harness (task then reported non-zero exit `-1` solely from that termination).
+  - Removed `pom.xml` in its own commit after verification. `target/` stays ignored in `.gitignore` (`git status` clean; local `target/` from S0 is untracked/ignored).
+- Deviations from the plan:
+  - Updated the usage/run comment at the top of `tools/BaselineDump.kt` to the new `jvmApp` paths and added a note to run it in a scratch directory (comment-only change, no code change; the tool is still at `tools/BaselineDump.kt` until S8).
+- Open questions for the user: none
+- Notes for the next session:
+  - Renderer sources now live under `jvmApp/src/main/kotlin/renderer/` and models under `jvmApp/src/main/resources/models/`; root `src/` is empty (untracked empty dirs only) and can be deleted locally.
+  - `shared` still has only `renderer/Hello.kt`; `jvmApp` depends on `:shared`.
+  - `pom.xml` is gone; only Gradle builds remain.
+  - To re-verify hashes before S8 tests exist: build with `.\gradlew.bat :jvmApp:build`, compile `tools/BaselineDump.kt` against the jvmApp/shared class dirs with `kotlinc`, copy it to a temp dir, and run it there; compare generated `hashes.txt` and `motion.txt` with `baseline/`.
