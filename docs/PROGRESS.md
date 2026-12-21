@@ -66,6 +66,7 @@
   - Removed `pom.xml` in its own commit after verification. `target/` stays ignored in `.gitignore` (`git status` clean; local `target/` from S0 is untracked/ignored).
 - Deviations from the plan:
   - Updated the usage/run comment at the top of `tools/BaselineDump.kt` to the new `jvmApp` paths and added a note to run it in a scratch directory (comment-only change, no code change; the tool is still at `tools/BaselineDump.kt` until S8).
+  - Reviewer follow-up: added an S2 update note in `docs/BASELINE.md` (commit `5170de9`) so its historical S0 commands point to the updated `tools/BaselineDump.kt` header and this S2 progress entry instead of the removed root `src/` and `pom.xml`.
 - Open questions for the user: none
 - Notes for the next session:
   - Renderer sources now live under `jvmApp/src/main/kotlin/renderer/` and models under `jvmApp/src/main/resources/models/`; root `src/` is empty (untracked empty dirs only) and can be deleted locally.
