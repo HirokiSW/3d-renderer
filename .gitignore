@@ -36,3 +36,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Gradle / Kotlin/JS ###
+.gradle/
+**/node_modules/
+local.properties
+
