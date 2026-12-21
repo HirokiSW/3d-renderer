@@ -7,7 +7,6 @@ import renderer.classifications.Updatable
 import renderer.constants.LightType
 import renderer.core.Camera
 import renderer.core.Light
-import renderer.entity.Flashlight
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
 import java.awt.Color
@@ -19,14 +18,11 @@ class TestScene(private val pov: Camera): Buildable {
             drawables: MutableList<Drawable>,
             lights: MutableList<Light>,
     ) {
-        val test = Mesh3D.loadOBJ("teapot.obj", Vector3(0.0, 0.0, 10.0))
-        val test2 = Mesh3D.loadOBJ("low_poly_sphere.obj", Vector3(10.0, 0.0, 10.0))
-        test.color = Color.pink
+        // Placeholder scene while a new showcase scene is being planned.
+        val test = Mesh3D.loadOBJ("low_poly_sphere.obj", Vector3(10.0, 0.0, 10.0))
         renderables.add(test)
-        renderables.add(test2)
         lights.add(Light.createAmbientLight(Color.GREEN, 0.2))
         lights.add(Light.createDirectionalLight(Vector3(-1.0, -1.0, 1.0), Color.LIGHT_GRAY, 0.3))
         lights.add(Light.createPointLight(Vector3(0.0, 5.0, 5.0), 30.0, Color.WHITE, 1.0))
-        updatables.add(Flashlight(pov, lights))
     }
 }

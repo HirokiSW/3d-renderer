@@ -12,7 +12,6 @@ import renderer.core.Camera
 import renderer.core.Controller
 import renderer.core.Light
 import renderer.mesh.Triangle3D
-import renderer.scene.MountainsScene
 import renderer.scene.SolarSystemScene
 import renderer.scene.TestScene
 import renderer.utility.ZBuffer
@@ -41,7 +40,6 @@ class Canvas: JComponent() {
         addKeyListener(player)
         buildables.add(SolarSystemScene(pov))
         buildables.add(TestScene(pov))
-        buildables.add(MountainsScene(pov))
         loadScene()
     }
 
