@@ -1,0 +1,14 @@
+# SHA-256 of raw ZBuffer.pixels for TestScene, captured from the untouched JVM app.
+# Size: 640x360; 230400 Int values, row-major (idx = y * 640 + x).
+# Encoding: each 32-bit Int (0xAARRGGBB) as 4 little-endian bytes (low byte first); 921600 bytes total.
+# PNGs in this folder are the full composited frame (background + drawables), lossless.
+# Format per line: <test_<pose>_<mode>> <lowercase hex sha256>
+test_default_light 948ed9f5a4a676fd8b9d7be01406b4f637f0afda605580c2162811cccffb65f3
+test_default_color 59d4ab54cc2eef658aa6b7bb3cfd1d4e121ce0b4f86fcedc1f5b7fe7df531e2d
+test_default_smooth 01c2bf4aa19faebf4916051b6ff159d36be87ee7dd1f50df53b75fd6f3568aff
+test_left_overview_light bf9f52bd49d5b4129c6bd1fe18bb6208227b93a3bef986bcdac8b69eb875c002
+test_left_overview_color 4e42af65c61cb9043be6b840c0b0423606d32445fb9e97c367024946f427338c
+test_left_overview_smooth 943844f14bb32257e96b446017e4f0fe626735b98e8ba840def79076fabfeb98
+test_right_close_light efb28290cc1a79ec5b059e9e8a379bccb9bc29c3c9992d8202aded2c935639b2
+test_right_close_color 08e121f4d898f9323a6dabbacdcec0c313e58a5b4b7559c0f5c60f57479af290
+test_right_close_smooth 04502c55d50dce374a49c57b58fdab995bf45b774ba894071189e76559f9e141

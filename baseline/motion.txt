@@ -1,0 +1,8 @@
+# Motion baseline from a fresh Canvas (startup scene SolarSystemScene).
+# Hold W: Camera.isMoving[Direction.FORWARD] = true; call Canvas.updatePositions(25) 40 times.
+scene SolarSystemScene
+start_pos 0.0 20.0 -150.0
+speed 40.0
+updates 40
+elapsed_ms 25
+final_pos 0.0 20.0 -70.0
