@@ -4,8 +4,11 @@
 // writes reference PNGs and SHA-256 hashes of the raw ZBuffer.pixels array.
 //
 // Build and run from the repository root with the Kotlin compiler on PATH:
-//   kotlinc src/main/kotlin tools/BaselineDump.kt -include-runtime -d target/baseline-tool.jar
-//   java -cp "target/baseline-tool.jar;src/main/resources" BaselineDumpKt
+//   kotlinc tools/BaselineDump.kt -cp "jvmApp/build/classes/kotlin/main;shared/build/classes/kotlin/jvm/main" -include-runtime -d target/baseline-tool.jar
+//   java -cp "target/baseline-tool.jar;jvmApp/build/classes/kotlin/main;shared/build/classes/kotlin/jvm/main;jvmApp/build/resources/main" BaselineDumpKt
+// (S0 ran against the then-root src/main/kotlin and src/main/resources; S2 moved
+// both into the jvmApp Gradle module. Run in a scratch directory so the
+// unseeded SolarSystemScene PNGs do not overwrite baseline/.)
 
 import renderer.constants.Direction
 import renderer.constants.Perspective

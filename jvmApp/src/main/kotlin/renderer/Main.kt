@@ -1,5 +1,8 @@
 package renderer
 
+import renderer.window.Frame
+
 fun main() {
-    println(hello())
+    val frame = Frame()
+    frame.setUpGUI()
 }
