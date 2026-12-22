@@ -206,3 +206,26 @@
   - Any JVM invocation of the app/tools must include Gradle's processed resources (`jvmApp/build/resources/main`), not raw `src/main/resources`, because the generated `models/index.txt` only exists in the processed resources/jar.
   - `ModelResources` currently has no `clear()` reset; S8 tests will need to register/reset it explicitly (global mutable state rule 5).
   - `Mesh3D.parseOBJ(text, pos)` is ready for S8 unit tests (fan order, degenerate-face skip, normal computation). S8 golden harness/tools should call `JvmModelResources.registerAll()` (or register via `ModelResources`) before constructing `Game`.
+
+## S7: Move pure code to shared (2026-12-22)
+- Result: done
+- Commits: `43d2cf3` `refactor: move platform-neutral core to shared`, followed by a `docs: record S7 shared move progress` commit (docs)
+- Verified:
+  - `git mv` moved all 32 platform-neutral files from `jvmApp/src/main/kotlin/renderer/` to `shared/src/commonMain/kotlin/renderer/` with 0 content changes: `classifications/*`, `constants/*`, `core/{Camera,Controller,Game,InputKey,Light}`, `entity/*`, `graphics/{Color,Painter}`, `math/*`, `mesh/*`, `scene/*`, `utility/*`, `platform/ModelResources.kt`. `jvmApp/src/main/kotlin/renderer/` now contains only `Main.kt`, `platform/JvmModelResources.kt`, and `window/{AwtInput,Canvas,Frame,SwingPainter}.kt`.
+  - `jvmApp` and `webApp` already depended on `project(":shared")` from S1; no build-file change was needed. `shared` already declares `jvm()` and `js(IR) { browser(); binaries.library() }`.
+  - `.\gradlew.bat :shared:compileKotlinJs :shared:compileKotlinJvm :jvmApp:clean :jvmApp:build` -> BUILD SUCCESSFUL. The JS compiler rejected nothing; no source fixes were required.
+  - `.\gradlew.bat :webApp:compileKotlinJs` -> BUILD SUCCESSFUL. Full `.\gradlew.bat build :jvmApp:installDist` -> BUILD SUCCESSFUL (JVM + JS production webpack build).
+  - `Get-ChildItem shared/src/commonMain -Recurse -Filter *.kt | Select-String "import java|import javax"` printed nothing. Reviewer audit confirmed moved files only import `renderer.*`, `kotlin.math.*`, `kotlin.random.Random`; no browser APIs, no `expect`/`actual`.
+  - Parity vs pre-S7 HEAD `8d955c9` (temporary worktree, both builds, `tools/BaselineDump.kt` compiled with `kotlinc-jvm 2.3.21` and run in separate scratch dirs): `hashes.txt` (all 9 TestScene LIGHT/COLOR/SMOOTH) byte-identical, all 15 TestScene PNGs (5 modes x 3 poses) byte-identical, `motion.txt` byte-identical (`final_pos 0.0 20.0 -70.0`). SolarSystem captures differ only by known unseeded randomness.
+  - App smoke test: `.\gradlew.bat :jvmApp:installDist` then launched `jvmApp\build\install\jvmApp\bin\jvmApp.bat`; stayed alive 6 s with empty stdout/stderr, then terminated.
+  - Independent reviewer subagent found no significant issues.
+- Deviations from the plan:
+  - The S0 TestScene hashes/PNGs were already removed as historical in S4 (S2 scene cleanup), so "S0 hashes still match" was verified as pre-S7 vs post-S7 parity (all 9 hashes + 15 PNGs identical) and motion against `baseline/motion.txt`.
+  - `shared/src/commonMain/kotlin/renderer/Hello.kt` was kept because `webApp/WebMain.kt` still calls `hello()` until S9 replaces it.
+- Open questions for the user: none
+- Notes for the next session:
+  - Pure renderer code now lives in `shared/src/commonMain/kotlin/renderer/`; `jvmApp` retains only `Main.kt`, `platform/JvmModelResources.kt` (classpath reads + `/models/index.txt`) and `window/*` Swing/AWT adapters.
+  - Model OBJ files remain at `jvmApp/src/main/resources/models/{low_poly_sphere,planet_ring,ship}.obj`; the generated index/pipeline stays in `jvmApp/build.gradle.kts`. S9 will choose the single shared location.
+  - `ModelResources` is in `shared` (`renderer.platform`) and still has no `clear()`; S8 tests need explicit registration/reset.
+  - `Game.update` still has the two-pass `updatables.forEach` (QUIRK Q1); S8 starts by removing it and doubling camera/sun/planet/ship rates per R11 before capturing new goldens.
+  - No tests exist yet; S8 adds `commonTest`/`jvmTest` and moves or deletes `tools/BaselineDump.kt`.
