@@ -39,10 +39,12 @@ byte-identical between runs.
 > **S2 scene cleanup (2026-12-22, user request):** `TestScene` is now a
 > placeholder with only `low_poly_sphere.obj` (teapot and flashlight removed),
 > and `MountainsScene`, `Flashlight`, `teapot.obj` and `mountains.obj` were
-> deleted. The S0 `test_*` hashes/PNGs and `mountains_start_*` PNGs are kept
-> as **historical references only** and are not reproducible against the
-> current app. `solar_start_*` visual references and the motion baseline still
-> hold. See `docs/PROGRESS.md` (S2) for details.
+> deleted. The S0 `test_*` hashes/PNGs are kept as **historical references
+> only** and are not reproducible against the current app. The obsolete
+> `mountains_start_*` PNGs were later removed from `baseline/` (see the S4
+> cleanup note in `docs/PROGRESS.md`; they remain in git history at tag
+> `jvm-baseline`). `solar_start_*` visual references and the motion baseline
+> still hold. See `docs/PROGRESS.md` (S2) for details.
 
 ## How the frames were generated
 
@@ -68,7 +70,8 @@ byte-identical between runs.
 
 - `test_<pose>_<mode>.png`: `TestScene`, 3 poses x 5 modes (15 files).
 - `solar_start_<mode>.png`: `SolarSystemScene` startup pose, 5 modes.
-- `mountains_start_<mode>.png`: `MountainsScene` startup pose, 5 modes.
+- `mountains_start_<mode>.png`: `MountainsScene` startup pose, 5 modes
+  (removed from `baseline/`; historical copies remain at tag `jvm-baseline`).
 - `<mode>` is lowercase: `wireframe`, `solid`, `light`, `color`, `smooth`.
 
 ### TestScene poses
@@ -113,10 +116,11 @@ are visual references only.
   instance for all five modes. It uses unseeded `Random` for planets/stars, so
   these PNGs can differ between runs; they are visual references only and are
   not hashed.
-- `MountainsScene`: a fresh `Canvas` advanced twice via the key-6 path
-  (`Properties.NEXT_SCENE_REQUESTED = true; updatePositions(0)`), rendered at
-  the reset camera `(0, 0, 0)` looking `+z`, one PNG per mode. Visual reference
-  only; not hashed.
+- `MountainsScene` (deleted in S2; its S0 PNGs were removed from `baseline/`
+  and remain only at tag `jvm-baseline`): a fresh `Canvas` advanced twice via
+  the key-6 path (`Properties.NEXT_SCENE_REQUESTED = true;
+  updatePositions(0)`), rendered at the reset camera `(0, 0, 0)` looking `+z`,
+  one PNG per mode. Visual reference only; not hashed.
 
 ## Motion baseline (QUIRK Q1)
 
@@ -139,5 +143,7 @@ double update loop the final z would be `-110.0`. Preserve this behavior.
 
 - Two consecutive tool runs produced identical `baseline/hashes.txt` and
   `baseline/motion.txt`.
-- All 25 PNGs open as 640x360 PNG images (verified by `System.Drawing.Image`).
+- At S0, all 25 PNGs opened as 640x360 PNG images (verified by
+  `System.Drawing.Image`). 20 PNGs remain in `baseline/` after the Mountains
+  cleanup.
 - `git diff jvm-baseline -- src/ pom.xml` is empty (no renderer or build change).

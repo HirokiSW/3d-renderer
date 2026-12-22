@@ -140,3 +140,9 @@
   - `ZBuffer.pixels` is now a public getter (`private set`) for `presentFrame`/tests; `ZBuffer.depth` remains private. `ZBuffer` no longer implements `Drawable` and has no `image`/`draw`; `SwingPainter.presentFrame` owns the JVM image. `tools/BaselineDump.kt`'s reflective `pixels` read still works, though its "private" comment is stale (S8 will move/delete it).
   - `Canvas.painter` is a single reused `SwingPainter`; `renderGraphics(painter: Painter)` replaces the old `renderGraphics(g2d)` signature.
   - `Drawable.draw(painter)` is ready for S5's `Game`; only `Triangle3D` implements it and the unused `drawables` list remains (Q2).
+
+### Additional S4 user-requested cleanup: remove obsolete Mountains PNGs (2026-12-22)
+- Result: done
+- Commits: `chore: remove obsolete MountainsScene baseline PNGs` (code/assets), followed by docs in the same change.
+- Removed the 5 `baseline/mountains_start_*.png` files (~114 KB) for the scene deleted in S2; they were historical-only and are still recoverable from tag `jvm-baseline`. Updated `docs/BASELINE.md` to mark them removed. `baseline/solar_start_*.png`, `baseline/motion.txt`, `baseline/hashes.txt` and the `test_*` PNGs are unchanged.
+- Verified: `git status` clean after commit; no source/build files reference the removed files (`tools/BaselineDump.kt` still has its S2/S8 historical capture function, unchanged).
