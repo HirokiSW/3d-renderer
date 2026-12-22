@@ -16,15 +16,6 @@ class Matrix4(var m: DoubleArray = DoubleArray(16)) {
 
     override fun hashCode() = m.contentHashCode()
 
-    override fun toString(): String {
-        val rows = (0..3).map { row ->
-            val values = (0..3).map { col -> "%.4f".format(this[row, col]) }
-            val joined = values.joinToString("  ")
-            "| $joined |"
-        }
-        return rows.joinToString("\n")
-    }
-
     operator fun get(row: Int, col: Int): Double = m[row*4 + col]
 
     operator fun set(row: Int, col: Int, value: Double) { m[row*4 + col] = value }

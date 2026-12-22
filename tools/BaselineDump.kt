@@ -24,6 +24,7 @@ import renderer.core.Camera
 import renderer.core.Game
 import renderer.core.InputKey
 import renderer.math.Vector3
+import renderer.platform.JvmModelResources
 import renderer.utility.ZBuffer
 import renderer.window.Canvas
 import java.awt.image.BufferedImage
@@ -73,6 +74,7 @@ private val outDir = File("baseline")
 private val hashLines = mutableListOf<String>()
 
 fun main() {
+    JvmModelResources.registerAll()
     Screen.WIDTH = WIDTH
     Screen.HEIGHT = HEIGHT
     Perspective.ASPECT_RATIO = WIDTH.toDouble() / HEIGHT

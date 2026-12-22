@@ -5,6 +5,7 @@ import renderer.constants.Properties
 import renderer.core.Camera
 import renderer.math.Matrix4
 import renderer.math.Vector3
+import renderer.platform.ModelResources
 import renderer.utility.Projector
 import kotlin.random.Random
 
@@ -33,21 +34,25 @@ class Mesh3D(
     }
 
     companion object {
-        fun loadOBJ(fileName: String, pos: Vector3 = Vector3()): Mesh3D {
-            val mesh = Mesh3D(pos)
-            val path = "/models/$fileName"
-            val stream = Mesh3D::class.java.getResourceAsStream(path)
-            if (stream == null) {
-                println("Model not found: $path")
-                return mesh
-            }
+        private val WHITESPACE = Regex("\\s+")
 
+        fun loadOBJ(fileName: String, pos: Vector3 = Vector3()): Mesh3D {
+            val text = ModelResources.read(fileName)
+            if (text == null) {
+                println("Model not found: /models/$fileName")
+                return Mesh3D(pos)
+            }
+            return parseOBJ(text, pos)
+        }
+
+        fun parseOBJ(text: String, pos: Vector3 = Vector3()): Mesh3D {
+            val mesh = Mesh3D(pos)
             val vectorCache = mutableListOf<Vector3>()
             val normalSums = mutableListOf<Vector3>()
             val triIndices = mutableListOf<List<Int>>()
             val minCross = 1e-9
-            stream.bufferedReader().forEachLine { line ->
-                val data = line.trim().split(Regex("\\s+"))
+            text.lineSequence().forEach { line ->
+                val data = line.trim().split(WHITESPACE)
                 if (data.size >= 4) {
                     when (data[0]) {
                         "v" -> {
