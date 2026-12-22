@@ -118,3 +118,25 @@
   - `Color` lives in `renderer.graphics` under `jvmApp/src/main/kotlin` (moves to `shared` in S7).
   - `ZBuffer.shade` still constructs a `Color` per smooth pixel, exactly as before; S4 will change it to return `Int` directly without allocation and must keep the same `rgb` value.
   - `ZBuffer` still owns a `BufferedImage`/`Graphics2D` `draw`, and `Triangle3D.draw` still uses `Graphics2D`/`Path2D`/`BasicStroke`; both are S4 targets now that their `Color` type is platform-neutral.
+
+## S4: Framebuffer and `Painter` (2026-12-22)
+- Result: done
+- Commits: `411a85f` `refactor: add Painter and plain-array ZBuffer`, followed by a `docs: record S4 framebuffer and Painter progress` commit (docs)
+- Verified:
+  - Added `jvmApp/src/main/kotlin/renderer/graphics/Painter.kt` with `clear`, `fillTriangle`, `strokeTriangle`, `presentFrame` matching Appendix A. Redefined `Drawable.draw(painter: Painter)`.
+  - Rewrote `ZBuffer` as an `object` with `pixels: IntArray` and private `depth: DoubleArray`; `clear()` resizes on viewport change and fills depth with `Double.MAX_VALUE` and pixels with `0x00000000`; `rasterize` logic unchanged; `shade` returns `Int` directly with no `Color` allocation and clamps the light multiplier to `0..1` (identical output for valid non-negative lighting). Removed all AWT imports from `ZBuffer`, `Triangle3D`, `Drawable`, `Painter` (`git grep` confirms none).
+  - Added `jvmApp/src/main/kotlin/renderer/window/SwingPainter.kt` with `begin(g2d, width, height)` (sets the same `KEY_ANTIALIASING=OFF` / `KEY_RENDERING=SPEED` hints as old `Canvas`), `end()`, `clear`, `fillTriangle`/`strokeTriangle` (`Path2D` + `BasicStroke(width, CAP_ROUND, JOIN_ROUND)`), and `presentFrame` reusing one `BufferedImage`/`DataBufferInt` and copying then `drawImage`ing over the cleared background. `Triangle3D.draw` uses `Properties.OUTLINE_COLOR ?: Color.WHITE` and `Properties.OUTLINE_WIDTH`; fill-then-stroke order in SOLID unchanged.
+  - `Canvas` now owns one `SwingPainter`, clears the background via `painter.clear(Properties.BACKGROUND_COLOR)`, renders through `Painter`, and presents the z-buffer through `painter.presentFrame(ZBuffer.pixels, Screen.WIDTH, Screen.HEIGHT)`; `begin`/`end` wrapped in `try/finally`.
+  - `.\gradlew.bat :jvmApp:build` and `.\gradlew.bat :jvmApp:clean :jvmApp:build` -> BUILD SUCCESSFUL.
+  - Parity vs pre-S4 HEAD `ea521cd` (temporary worktree, compiled `tools/BaselineDump.kt` against both builds with `kotlinc-jvm 2.3.21`, ran in separate temp scratch dirs): all 9 TestScene LIGHT/COLOR/SMOOTH hashes identical, `motion.txt` identical (`final_pos (0.0, 20.0, -70.0)`), and all 15 TestScene PNGs (all 5 modes x 3 poses, including WIREFRAME/SOLID) byte-identical. SolarSystem/key-6-repeat PNGs differ only by the known unseeded random (visual references only). S0 golden hashes remain historical per the S2 scene cleanup.
+  - Resize check (temp offscreen tool against post-S4 build): fresh `Canvas`, both scenes, sizes `640x360`, `800x600`, `321x199`, back to `640x360`, all 5 modes = 40 renders with no exceptions; `ZBuffer.pixels.size == width*height` each time, non-empty output, and LIGHT frames still contain `0x00000000` empty pixels (transparent over the cleared background). Empty-pixel counts scaled with size as expected.
+  - App smoke test: `.\gradlew.bat :jvmApp:installDist` then launched `jvmApp\build\install\jvmApp\bin\jvmApp.bat`; process stayed alive 6 s with empty stdout/stderr, then terminated.
+  - Independent reviewer subagent found no critical/high/medium issues; its three low findings were fixed: `shade` clamps negative light multipliers to 0, `presentFrame` requires `pixels.size >= width*height`, and `SwingPainter` now documents `begin` and has `end()` called in `finally` (with `g2d` validated before mutating the image buffer).
+- Deviations from the plan:
+  - None of substance. The plan says WIREFRAME/SOLID should match S0 PNGs by eye; comparison was done against the pre-S4 build byte-for-byte instead because S0 TestScene/Mountains PNGs are historical since S2. Key-6 "mountains" captures now render SolarSystemScene due to 2 scenes.
+- Open questions for the user: none
+- Notes for the next session:
+  - `Painter` and `SwingPainter` live under `jvmApp/src/main/kotlin/renderer/{graphics,window}` and will move to `shared` (Painter) during S7; `SwingPainter` stays in `jvmApp`.
+  - `ZBuffer.pixels` is now a public getter (`private set`) for `presentFrame`/tests; `ZBuffer.depth` remains private. `ZBuffer` no longer implements `Drawable` and has no `image`/`draw`; `SwingPainter.presentFrame` owns the JVM image. `tools/BaselineDump.kt`'s reflective `pixels` read still works, though its "private" comment is stale (S8 will move/delete it).
+  - `Canvas.painter` is a single reused `SwingPainter`; `renderGraphics(painter: Painter)` replaces the old `renderGraphics(g2d)` signature.
+  - `Drawable.draw(painter)` is ready for S5's `Game`; only `Triangle3D` implements it and the unused `drawables` list remains (Q2).
