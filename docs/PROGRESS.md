@@ -76,7 +76,7 @@
 
 ### Additional S2 user-requested change: scene cleanup (2026-12-22)
 - Result: done
-- Commits: `chore: remove test scene teapot/flashlight and MountainsScene` (code/assets), `docs: record S2 scene cleanup and baseline impact` (docs)
+- Commits: `a45e6cb` `chore: remove test scene teapot/flashlight and MountainsScene` (code/assets), followed by a `docs: record S2 scene cleanup and baseline impact` commit (docs)
 - **IMPORTANT for every later session (S3-S16):** the user asked for this during S2, overriding the "no visual changes during the port" rule for this one change. The app now has **2 scenes, not 3**:
   - `Canvas.buildables` is `[SolarSystemScene, TestScene]` only. Key `6` alternates between them (SolarSystem -> TestScene -> SolarSystem). Do not re-add `MountainsScene`.
   - `TestScene` is now a near-empty **placeholder** until the user creates a new showcase scene: only the `low_poly_sphere.obj` mesh at `Vector3(10.0, 0.0, 10.0)` plus its existing lights (green ambient 0.2, light-gray directional 0.3, white point light at `(0, 5, 5)` with range 30, intensity 1.0). The teapot and the `Flashlight` were removed from it.

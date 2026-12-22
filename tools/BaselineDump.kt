@@ -1,5 +1,11 @@
 // S0 baseline capture tool (throwaway; see docs/BASELINE.md).
 //
+// HISTORICAL ONLY after the S2 scene cleanup (2026-12-22): TestScene lost the
+// teapot and flashlight, and MountainsScene/Flashlight/teapot.obj/mountains.obj
+// were deleted. This tool still compiles, but it no longer reproduces the S0
+// TestScene hashes or the Mountains PNGs (key 6 now wraps back to SolarSystem).
+// S8 is expected to move, replace or delete it.
+//
 // Renders the untouched JVM app offscreen (no visible window) through Canvas.paint,
 // writes reference PNGs and SHA-256 hashes of the raw ZBuffer.pixels array.
 //
