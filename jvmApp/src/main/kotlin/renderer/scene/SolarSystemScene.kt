@@ -12,7 +12,7 @@ import renderer.entity.Ship
 import renderer.entity.Star
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
-import java.awt.Color
+import renderer.graphics.Color
 import kotlin.random.Random
 
 class SolarSystemScene(private val pov: Camera): Buildable {

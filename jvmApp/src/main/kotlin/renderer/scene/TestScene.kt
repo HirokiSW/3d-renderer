@@ -9,7 +9,7 @@ import renderer.core.Camera
 import renderer.core.Light
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
-import java.awt.Color
+import renderer.graphics.Color
 
 class TestScene(private val pov: Camera): Buildable {
     override fun build(

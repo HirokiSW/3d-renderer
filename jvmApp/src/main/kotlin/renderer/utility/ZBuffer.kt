@@ -7,7 +7,7 @@ import renderer.constants.Screen
 import renderer.core.Light
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
-import java.awt.Color
+import renderer.graphics.Color
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt

@@ -3,7 +3,7 @@ package renderer.core
 import renderer.constants.LightType
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
-import java.awt.Color
+import renderer.graphics.Color
 import kotlin.math.cos
 import kotlin.math.sqrt
 

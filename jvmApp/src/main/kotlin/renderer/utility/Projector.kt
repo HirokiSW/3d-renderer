@@ -8,7 +8,7 @@ import renderer.math.Matrix4
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
 import renderer.mesh.Triangle3D
-import java.awt.Color
+import renderer.graphics.Color
 
 object Projector {
     fun transform(tris: MutableList<Triangle3D>, mesh: Mesh3D): MutableList<Triangle3D> {

@@ -5,8 +5,8 @@ import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.math.Matrix4
 import renderer.math.Vector3
+import renderer.graphics.Color
 import java.awt.BasicStroke
-import java.awt.Color
 import java.awt.Graphics2D
 import java.awt.geom.Path2D
 
@@ -50,13 +50,17 @@ data class Triangle3D(
         )
         when (RenderMode.current) {
             RenderMode.WIREFRAME -> {
-                g2d.color = Properties.OUTLINE_COLOR
+                g2d.color = Properties.OUTLINE_COLOR?.let { java.awt.Color(it.red, it.green, it.blue) }
                 g2d.draw(path)
             }
             RenderMode.SOLID -> {
-                g2d.color = Properties.DEFAULT_FILL_COLOR
+                g2d.color = java.awt.Color(
+                    Properties.DEFAULT_FILL_COLOR.red,
+                    Properties.DEFAULT_FILL_COLOR.green,
+                    Properties.DEFAULT_FILL_COLOR.blue
+                )
                 g2d.fill(path)
-                g2d.color = Properties.OUTLINE_COLOR
+                g2d.color = Properties.OUTLINE_COLOR?.let { java.awt.Color(it.red, it.green, it.blue) }
                 g2d.draw(path)
             }
             else -> { }

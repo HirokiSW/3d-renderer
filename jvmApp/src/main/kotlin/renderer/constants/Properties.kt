@@ -1,6 +1,6 @@
 package renderer.constants
 
-import java.awt.Color
+import renderer.graphics.Color
 
 object Properties {
     var OUTLINE_WIDTH = 1.0f

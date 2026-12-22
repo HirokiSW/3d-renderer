@@ -15,7 +15,6 @@ import renderer.mesh.Triangle3D
 import renderer.scene.SolarSystemScene
 import renderer.scene.TestScene
 import renderer.utility.ZBuffer
-import java.awt.Color
 import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -61,7 +60,11 @@ class Canvas: JComponent() {
         val revert = g2d.transform
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF)
         g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED)
-        g2d.background = Properties.BACKGROUND_COLOR
+        g2d.background = java.awt.Color(
+            Properties.BACKGROUND_COLOR.red,
+            Properties.BACKGROUND_COLOR.green,
+            Properties.BACKGROUND_COLOR.blue
+        )
         g2d.clearRect(0, 0, width, height)
         renderGraphics(g2d)
         g2d.transform = revert
