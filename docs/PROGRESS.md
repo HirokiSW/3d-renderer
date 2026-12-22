@@ -175,3 +175,10 @@
   - `Frame` has the only `System.currentTimeMillis` timing (`Timer` -> `game.update(elapsed)` with 100 ms clamp); `AwtInput` is attached to `Canvas`, and `windowLostFocus` calls `Game.releaseAll()`.
   - S6 model loading registry next: `Mesh3D.loadOBJ` still uses `getResourceAsStream`; `Matrix4.toString` still uses `String.format` (verify with search). `tools/BaselineDump.kt` still compiles and will need attention in S8 as planned.
   - `baseline/` contains only `solar_start_*.png` (visual references) and `motion.txt` (still valid).
+
+### Post-S5 planning decision: resolve Q1 in S8 (2026-12-22)
+- Result: decision recorded (no code change yet)
+- User chose Option A: resolve the double-update quirk (`QUIRK Q1`, Appendix C) at the start of S8, before S8 writes permanent tests or captures its golden harness. Plan R11/Appendix C updated accordingly.
+- S8 first commit should: remove the duplicate `updatables.forEach` loop in `Game.update`; double the camera, sun, planet, and ship per-second rates to preserve apparent speed; accept the tiny Ship smoothing transient (linear camera/planet/star motion remains exact; motion baseline should stay `final_pos 0.0 20.0 -70.0`); remove the `QUIRK Q1` comment.
+- S8 then writes its permanent tests/goldens against the fixed single-update contract (including a counting-updatable test, camera displacement per update, and the 40 x 25 ms motion baseline) and records the deviation from global rule 1 in its progress entry.
+- S6 and S7 stay as planned; because S8 precedes S10/S11, the web app should never inherit the quirk and no web-specific retuning should be needed.
