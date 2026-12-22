@@ -39,12 +39,13 @@ byte-identical between runs.
 > **S2 scene cleanup (2026-12-22, user request):** `TestScene` is now a
 > placeholder with only `low_poly_sphere.obj` (teapot and flashlight removed),
 > and `MountainsScene`, `Flashlight`, `teapot.obj` and `mountains.obj` were
-> deleted. The S0 `test_*` hashes/PNGs are kept as **historical references
-> only** and are not reproducible against the current app. The obsolete
-> `mountains_start_*` PNGs were later removed from `baseline/` (see the S4
-> cleanup note in `docs/PROGRESS.md`; they remain in git history at tag
-> `jvm-baseline`). `solar_start_*` visual references and the motion baseline
-> still hold. See `docs/PROGRESS.md` (S2) for details.
+> deleted. The S0 `test_*` hashes/PNGs and `mountains_start_*` PNGs are
+> **historical references only** and are not reproducible against the current
+> app. They were later removed from `baseline/` (see the S4 cleanup notes in
+> `docs/PROGRESS.md`; they remain in git history at tag `jvm-baseline`).
+> `solar_start_*` visual references and the motion baseline still hold. S8
+> will capture fresh TestScene goldens (or drop TestScene goldens) per the S2
+> note in `docs/PROGRESS.md`. See `docs/PROGRESS.md` (S2) for details.
 
 ## How the frames were generated
 
@@ -68,7 +69,9 @@ byte-identical between runs.
 
 ### PNG naming
 
-- `test_<pose>_<mode>.png`: `TestScene`, 3 poses x 5 modes (15 files).
+- `test_<pose>_<mode>.png`: `TestScene` S0 (old teapot/flashlight version),
+  3 poses x 5 modes (15 files; removed from `baseline/`, historical copies at
+  tag `jvm-baseline`).
 - `solar_start_<mode>.png`: `SolarSystemScene` startup pose, 5 modes.
 - `mountains_start_<mode>.png`: `MountainsScene` startup pose, 5 modes
   (removed from `baseline/`; historical copies remain at tag `jvm-baseline`).
@@ -105,7 +108,9 @@ are visual references only.
   serialized as **4 little-endian bytes**, i.e. bits 0-7, bits 8-15, bits
   16-23, bits 24-31. Total hashed bytes: `230400 * 4 = 921600`.
 - SHA-256 digest is written as lowercase hex.
-- `baseline/hashes.txt` has lines `<test_<pose>_<mode>> <sha256>` (9 entries).
+- At S0, `baseline/hashes.txt` had lines `<test_<pose>_<mode>> <sha256>` (9
+  entries). The file was removed from `baseline/` with the obsolete TestScene
+  artifacts; historical copies remain at tag `jvm-baseline`.
 
 ### Visual-only scenes
 
@@ -144,6 +149,6 @@ double update loop the final z would be `-110.0`. Preserve this behavior.
 - Two consecutive tool runs produced identical `baseline/hashes.txt` and
   `baseline/motion.txt`.
 - At S0, all 25 PNGs opened as 640x360 PNG images (verified by
-  `System.Drawing.Image`). 20 PNGs remain in `baseline/` after the Mountains
-  cleanup.
+  `System.Drawing.Image`). After the S4 cleanups, only the 5 `solar_start_*.png`
+  visual references and `motion.txt` remain in `baseline/`.
 - `git diff jvm-baseline -- src/ pom.xml` is empty (no renderer or build change).

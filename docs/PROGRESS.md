@@ -146,3 +146,9 @@
 - Commits: `chore: remove obsolete MountainsScene baseline PNGs` (code/assets), followed by docs in the same change.
 - Removed the 5 `baseline/mountains_start_*.png` files (~114 KB) for the scene deleted in S2; they were historical-only and are still recoverable from tag `jvm-baseline`. Updated `docs/BASELINE.md` to mark them removed. `baseline/solar_start_*.png`, `baseline/motion.txt`, `baseline/hashes.txt` and the `test_*` PNGs are unchanged.
 - Verified: `git status` clean after commit; no source/build files reference the removed files (`tools/BaselineDump.kt` still has its S2/S8 historical capture function, unchanged).
+
+### Additional S4 user-requested cleanup: remove obsolete TestScene baseline (2026-12-22)
+- Result: done
+- Commits: `chore: remove obsolete TestScene baseline artifacts` (assets + docs in the same change).
+- Removed the 15 `baseline/test_*.png` files (S0 TestScene with the now-deleted teapot/flashlight) and `baseline/hashes.txt` (9 historical hashes). Updated `docs/BASELINE.md` to mark them removed; historical copies remain at tag `jvm-baseline`. `baseline/` now contains only `solar_start_*.png` (visual references for the still-existing SolarSystemScene) and `motion.txt` (still valid).
+- Verified: `git status` clean after commit; `tools/BaselineDump.kt` still compiles/behaves as before (unchanged; S8 will move/replace/delete it and capture fresh TestScene goldens).
