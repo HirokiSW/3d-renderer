@@ -1,6 +1,5 @@
 package renderer.utility
 
-import renderer.classifications.Drawable
 import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.constants.Screen
@@ -8,23 +7,16 @@ import renderer.core.Light
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
 import renderer.graphics.Color
-import java.awt.Graphics2D
-import java.awt.image.BufferedImage
-import java.awt.image.DataBufferInt
 import kotlin.math.sqrt
 
-object ZBuffer: Drawable {
+object ZBuffer {
     private var depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
-    var image = BufferedImage(Screen.WIDTH, Screen.HEIGHT, BufferedImage.TYPE_INT_ARGB)
-    private var pixels = (image.raster.dataBuffer as DataBufferInt).data
-
-    override fun draw(g2d: Graphics2D) {
-        g2d.drawImage(image, 0, 0, null)
-    }
+    var pixels = IntArray(Screen.WIDTH*Screen.HEIGHT)
+        private set
 
     fun clear() {
         if (Screen.WIDTH <= 0 || Screen.HEIGHT <= 0) return
-        if (image.width != Screen.WIDTH || image.height != Screen.HEIGHT) resize()
+        if (pixels.size != Screen.WIDTH*Screen.HEIGHT) resize()
         depth.fill(Double.MAX_VALUE)
         pixels.fill(0x00000000)
     }
@@ -97,11 +89,10 @@ object ZBuffer: Drawable {
     }
 
     private fun shade(base: Color, r: Double, g: Double, b: Double): Int {
-        return Color(
-            (base.red*minOf(1.0, r)).toInt(),
-            (base.green*minOf(1.0, g)).toInt(),
-            (base.blue*minOf(1.0, b)).toInt()
-        ).rgb
+        val red = (base.red*minOf(1.0, maxOf(0.0, r))).toInt()
+        val green = (base.green*minOf(1.0, maxOf(0.0, g))).toInt()
+        val blue = (base.blue*minOf(1.0, maxOf(0.0, b))).toInt()
+        return 0xFF000000.toInt() or (red shl 16) or (green shl 8) or blue
     }
 
     private fun edgeFunction(a: Vector3, b: Vector3, px: Double, py: Double): Double {
@@ -110,7 +101,6 @@ object ZBuffer: Drawable {
 
     private fun resize() {
         depth = DoubleArray(Screen.WIDTH*Screen.HEIGHT)
-        image = BufferedImage(Screen.WIDTH, Screen.HEIGHT, BufferedImage.TYPE_INT_ARGB)
-        pixels = (image.raster.dataBuffer as DataBufferInt).data
+        pixels = IntArray(Screen.WIDTH*Screen.HEIGHT)
     }
 }

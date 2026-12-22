@@ -1,7 +1,7 @@
 package renderer.classifications
 
-import java.awt.Graphics2D
+import renderer.graphics.Painter
 
 interface Drawable {
-    fun draw(g2d: Graphics2D)
+    fun draw(painter: Painter)
 }

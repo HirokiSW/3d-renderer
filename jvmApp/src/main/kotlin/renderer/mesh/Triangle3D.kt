@@ -6,9 +6,7 @@ import renderer.constants.RenderMode
 import renderer.math.Matrix4
 import renderer.math.Vector3
 import renderer.graphics.Color
-import java.awt.BasicStroke
-import java.awt.Graphics2D
-import java.awt.geom.Path2D
+import renderer.graphics.Painter
 
 data class Triangle3D(
         var p1: Vector3 = Vector3(),
@@ -36,36 +34,18 @@ data class Triangle3D(
         lightB += lightColor.blue/255.0*amount
     }
 
-    override fun draw(g2d: Graphics2D) {
-        val revert = g2d.transform
-        val path = Path2D.Double()
-        path.moveTo(p1.x, p1.y)
-        path.lineTo(p2.x, p2.y)
-        path.lineTo(p3.x, p3.y)
-        path.closePath()
-        g2d.stroke = BasicStroke(
-            Properties.OUTLINE_WIDTH,
-            BasicStroke.CAP_ROUND,
-            BasicStroke.JOIN_ROUND
-        )
+    override fun draw(painter: Painter) {
+        val outline = Properties.OUTLINE_COLOR ?: Color.WHITE
         when (RenderMode.current) {
             RenderMode.WIREFRAME -> {
-                g2d.color = Properties.OUTLINE_COLOR?.let { java.awt.Color(it.red, it.green, it.blue) }
-                g2d.draw(path)
+                painter.strokeTriangle(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, outline, Properties.OUTLINE_WIDTH)
             }
             RenderMode.SOLID -> {
-                g2d.color = java.awt.Color(
-                    Properties.DEFAULT_FILL_COLOR.red,
-                    Properties.DEFAULT_FILL_COLOR.green,
-                    Properties.DEFAULT_FILL_COLOR.blue
-                )
-                g2d.fill(path)
-                g2d.color = Properties.OUTLINE_COLOR?.let { java.awt.Color(it.red, it.green, it.blue) }
-                g2d.draw(path)
+                painter.fillTriangle(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, Properties.DEFAULT_FILL_COLOR)
+                painter.strokeTriangle(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, outline, Properties.OUTLINE_WIDTH)
             }
             else -> { }
         }
-        g2d.transform = revert
     }
 
     operator fun timesAssign(m: Matrix4) { p1 = m*p1; p2 = m*p2; p3 = m*p3 }
