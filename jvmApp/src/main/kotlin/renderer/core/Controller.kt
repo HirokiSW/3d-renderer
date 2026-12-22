@@ -3,51 +3,56 @@ package renderer.core
 import renderer.constants.Direction
 import renderer.constants.Properties
 import renderer.constants.RenderMode
-import java.awt.event.KeyEvent
-import java.awt.event.KeyListener
 
-class Controller(val pov: Camera): KeyListener {
-    override fun keyTyped(e: KeyEvent?) { }
-    override fun keyPressed(e: KeyEvent?) {
-        when (e?.keyCode) {
-            KeyEvent.VK_D     -> pov.isMoving[Direction.RIGHT]      = true
-            KeyEvent.VK_A     -> pov.isMoving[Direction.LEFT]       = true
-            KeyEvent.VK_W     -> pov.isMoving[Direction.FORWARD]    = true
-            KeyEvent.VK_S     -> pov.isMoving[Direction.BACKWARD]   = true
-            KeyEvent.VK_SPACE -> pov.isMoving[Direction.UP]         = true
-            KeyEvent.VK_SHIFT -> pov.isMoving[Direction.DOWN]       = true
+class Controller(val pov: Camera) {
+    fun press(key: InputKey) {
+        when (key) {
+            InputKey.D     -> pov.isMoving[Direction.RIGHT]      = true
+            InputKey.A     -> pov.isMoving[Direction.LEFT]       = true
+            InputKey.W     -> pov.isMoving[Direction.FORWARD]    = true
+            InputKey.S     -> pov.isMoving[Direction.BACKWARD]   = true
+            InputKey.SPACE -> pov.isMoving[Direction.UP]         = true
+            InputKey.SHIFT -> pov.isMoving[Direction.DOWN]       = true
 
-            KeyEvent.VK_RIGHT -> pov.isRotating[Direction.RIGHT]    = true
-            KeyEvent.VK_LEFT  -> pov.isRotating[Direction.LEFT]     = true
-            KeyEvent.VK_E     -> pov.isRotating[Direction.FORWARD]  = true
-            KeyEvent.VK_Q     -> pov.isRotating[Direction.BACKWARD] = true
-            KeyEvent.VK_UP    -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.DOWN else Direction.UP] = true
-            KeyEvent.VK_DOWN  -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.UP else Direction.DOWN] = true
+            InputKey.RIGHT -> pov.isRotating[Direction.RIGHT]    = true
+            InputKey.LEFT  -> pov.isRotating[Direction.LEFT]     = true
+            InputKey.E     -> pov.isRotating[Direction.FORWARD]  = true
+            InputKey.Q     -> pov.isRotating[Direction.BACKWARD] = true
+            InputKey.UP    -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.DOWN else Direction.UP] = true
+            InputKey.DOWN  -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.UP else Direction.DOWN] = true
 
-            KeyEvent.VK_1     -> RenderMode.switchTo(RenderMode.WIREFRAME)
-            KeyEvent.VK_2     -> RenderMode.switchTo(RenderMode.SOLID)
-            KeyEvent.VK_3     -> RenderMode.switchTo(RenderMode.LIGHT)
-            KeyEvent.VK_4     -> RenderMode.switchTo(RenderMode.COLOR)
-            KeyEvent.VK_5     -> RenderMode.switchTo(RenderMode.SMOOTH)
-            KeyEvent.VK_6     -> Properties.NEXT_SCENE_REQUESTED = true
+            InputKey.NUM_1 -> RenderMode.switchTo(RenderMode.WIREFRAME)
+            InputKey.NUM_2 -> RenderMode.switchTo(RenderMode.SOLID)
+            InputKey.NUM_3 -> RenderMode.switchTo(RenderMode.LIGHT)
+            InputKey.NUM_4 -> RenderMode.switchTo(RenderMode.COLOR)
+            InputKey.NUM_5 -> RenderMode.switchTo(RenderMode.SMOOTH)
+            InputKey.NUM_6 -> Properties.NEXT_SCENE_REQUESTED = true
         }
     }
 
-    override fun keyReleased(e: KeyEvent?) {
-        when (e?.keyCode) {
-            KeyEvent.VK_D     -> pov.isMoving[Direction.RIGHT]      = false
-            KeyEvent.VK_A     -> pov.isMoving[Direction.LEFT]       = false
-            KeyEvent.VK_W     -> pov.isMoving[Direction.FORWARD]    = false
-            KeyEvent.VK_S     -> pov.isMoving[Direction.BACKWARD]   = false
-            KeyEvent.VK_SPACE -> pov.isMoving[Direction.UP]         = false
-            KeyEvent.VK_SHIFT -> pov.isMoving[Direction.DOWN]       = false
+    fun release(key: InputKey) {
+        when (key) {
+            InputKey.D     -> pov.isMoving[Direction.RIGHT]      = false
+            InputKey.A     -> pov.isMoving[Direction.LEFT]       = false
+            InputKey.W     -> pov.isMoving[Direction.FORWARD]    = false
+            InputKey.S     -> pov.isMoving[Direction.BACKWARD]   = false
+            InputKey.SPACE -> pov.isMoving[Direction.UP]         = false
+            InputKey.SHIFT -> pov.isMoving[Direction.DOWN]       = false
 
-            KeyEvent.VK_RIGHT -> pov.isRotating[Direction.RIGHT]    = false
-            KeyEvent.VK_LEFT  -> pov.isRotating[Direction.LEFT]     = false
-            KeyEvent.VK_E     -> pov.isRotating[Direction.FORWARD]  = false
-            KeyEvent.VK_Q     -> pov.isRotating[Direction.BACKWARD] = false
-            KeyEvent.VK_UP    -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.DOWN else Direction.UP] = false
-            KeyEvent.VK_DOWN  -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.UP else Direction.DOWN] = false
+            InputKey.RIGHT -> pov.isRotating[Direction.RIGHT]    = false
+            InputKey.LEFT  -> pov.isRotating[Direction.LEFT]     = false
+            InputKey.E     -> pov.isRotating[Direction.FORWARD]  = false
+            InputKey.Q     -> pov.isRotating[Direction.BACKWARD] = false
+            InputKey.UP    -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.DOWN else Direction.UP] = false
+            InputKey.DOWN  -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.UP else Direction.DOWN] = false
+
+            InputKey.NUM_1, InputKey.NUM_2, InputKey.NUM_3,
+            InputKey.NUM_4, InputKey.NUM_5, InputKey.NUM_6 -> { }
         }
+    }
+
+    fun releaseAll() {
+        pov.isMoving.clear()
+        pov.isRotating.clear()
     }
 }

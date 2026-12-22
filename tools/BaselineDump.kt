@@ -6,8 +6,9 @@
 // TestScene hashes or the Mountains PNGs (key 6 now wraps back to SolarSystem).
 // S8 is expected to move, replace or delete it.
 //
-// Renders the untouched JVM app offscreen (no visible window) through Canvas.paint,
+// Renders the JVM app offscreen (no visible window) through Canvas.paint,
 // writes reference PNGs and SHA-256 hashes of the raw ZBuffer.pixels array.
+// S5 adapted it to the Game/InputKey API (Canvas no longer owns game state).
 //
 // Build and run from the repository root with the Kotlin compiler on PATH:
 //   kotlinc tools/BaselineDump.kt -cp "jvmApp/build/classes/kotlin/main;shared/build/classes/kotlin/jvm/main" -include-runtime -d target/baseline-tool.jar
@@ -16,12 +17,12 @@
 // both into the jvmApp Gradle module. Run in a scratch directory so the
 // unseeded SolarSystemScene PNGs do not overwrite baseline/.)
 
-import renderer.constants.Direction
 import renderer.constants.Perspective
-import renderer.constants.Properties
 import renderer.constants.RenderMode
 import renderer.constants.Screen
 import renderer.core.Camera
+import renderer.core.Game
+import renderer.core.InputKey
 import renderer.math.Vector3
 import renderer.utility.ZBuffer
 import renderer.window.Canvas
@@ -100,14 +101,14 @@ fun main() {
 }
 
 private fun captureTestScene() {
-    // A fresh Canvas starts on SolarSystemScene (index 0); key 6 path advances to TestScene (index 1).
-    val canvas = Canvas()
-    switchToNextScene(canvas)
+    // A fresh Game starts on SolarSystemScene (index 0); key 6 path advances to TestScene (index 1).
+    val game = Game()
+    val canvas = Canvas(game)
+    switchToNextScene(game)
     for (pose in POSES) {
-        applyPose(canvas.pov, pose)
-        // Same update path as the app uses: syncs the scene's Flashlight to the new camera pose.
-        // dt = 0 so nothing moves.
-        canvas.updatePositions(0)
+        applyPose(game.pov, pose)
+        // Same update path as the app uses (dt = 0 so nothing moves).
+        game.update(0)
         for (mode in RenderMode.values()) {
             RenderMode.switchTo(mode)
             val frame = renderOffscreen(canvas)
@@ -123,10 +124,10 @@ private fun captureTestScene() {
 }
 
 private fun captureSolarSystemScene() {
-    // Fresh Canvas => startup scene SolarSystemScene at its build-time start pose.
-    // Do not call updatePositions first: the ship's initial orientation differs from its
+    // Fresh Game => startup scene SolarSystemScene at its build-time start pose.
+    // Do not call update first: the ship's initial orientation differs from its
     // first update(0) orientation, and the start pose is what the app shows on launch.
-    val canvas = Canvas()
+    val canvas = Canvas(Game())
     for (mode in RenderMode.values()) {
         RenderMode.switchTo(mode)
         val frame = renderOffscreen(canvas)
@@ -136,10 +137,11 @@ private fun captureSolarSystemScene() {
 }
 
 private fun captureMountainsScene() {
-    // Reuse a fresh Canvas and advance to MountainsScene (index 2).
-    val canvas = Canvas()
-    switchToNextScene(canvas) // index 0 -> 1 (TestScene)
-    switchToNextScene(canvas) // index 1 -> 2 (MountainsScene)
+    // Historical: only 2 scenes remain, so the second switch wraps back to SolarSystemScene.
+    val game = Game()
+    val canvas = Canvas(game)
+    switchToNextScene(game) // index 0 -> 1 (TestScene)
+    switchToNextScene(game) // index 1 -> 0 (SolarSystemScene)
     for (mode in RenderMode.values()) {
         RenderMode.switchTo(mode)
         val frame = renderOffscreen(canvas)
@@ -149,18 +151,19 @@ private fun captureMountainsScene() {
 }
 
 private fun captureMotionBaseline() {
-    // Fresh Canvas = app startup state (SolarSystemScene). Hold W through the same
-    // Camera state Controller sets, then call Canvas.updatePositions 40 times with 25 ms.
-    val canvas = Canvas()
-    val startPos = canvas.pov.pos
-    val speed = canvas.pov.speed
-    canvas.pov.isMoving[Direction.FORWARD] = true
-    repeat(40) { canvas.updatePositions(25) }
-    canvas.pov.isMoving[Direction.FORWARD] = false
-    val finalPos = canvas.pov.pos
+    // Fresh Game = app startup state (SolarSystemScene). Hold W through the same
+    // Game press/update path the app uses, 40 times with 25 ms.
+    val game = Game()
+    val startPos = game.pov.pos
+    val speed = game.pov.speed
+    game.press(InputKey.W)
+    repeat(40) { game.update(25) }
+    game.release(InputKey.W)
+    val finalPos = game.pov.pos
     println("motion baseline: scene=SolarSystemScene start=$startPos speed=$speed updates=40 elapsedMs=25 final=$finalPos")
 
     val motionFile = File(outDir, "motion.txt")
+    // Header text is kept historical so the file stays byte-identical to baseline/motion.txt.
     motionFile.writeText(
             listOf(
                     "# Motion baseline from a fresh Canvas (startup scene SolarSystemScene).",
@@ -175,10 +178,10 @@ private fun captureMotionBaseline() {
     )
 }
 
-private fun switchToNextScene(canvas: Canvas) {
-    Properties.NEXT_SCENE_REQUESTED = true
-    canvas.updatePositions(0)
-    Properties.NEXT_SCENE_REQUESTED = false
+private fun switchToNextScene(game: Game) {
+    game.press(InputKey.NUM_6)
+    game.update(0)
+    game.release(InputKey.NUM_6)
 }
 
 private fun applyPose(pov: Camera, pose: Pose) {
@@ -192,7 +195,7 @@ private fun applyPose(pov: Camera, pose: Pose) {
 
 private fun renderOffscreen(canvas: Canvas): BufferedImage {
     // Full composited frame, exactly as Canvas.paintComponent draws it (hints, background clear,
-    // render dispatch), but into an offscreen BufferedImage instead of a visible window.
+    // Game render dispatch), but into an offscreen BufferedImage instead of a visible window.
     canvas.setSize(WIDTH, HEIGHT)
     val image = BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB)
     val g2d = image.createGraphics()
