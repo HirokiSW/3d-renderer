@@ -229,3 +229,25 @@
   - `ModelResources` is in `shared` (`renderer.platform`) and still has no `clear()`; S8 tests need explicit registration/reset.
   - `Game.update` still has the two-pass `updatables.forEach` (QUIRK Q1); S8 starts by removing it and doubling camera/sun/planet/ship rates per R11 before capturing new goldens.
   - No tests exist yet; S8 adds `commonTest`/`jvmTest` and moves or deletes `tools/BaselineDump.kt`.
+
+### S7/S8 handoff decisions (user-confirmed, 2026-12-22)
+- Scope: these decisions are for S8 (next session), not changes made in S7. S8 remains a separate session.
+- User approved all S8 pre-harness recommendations from the S7 review:
+  - Capture fresh TestScene golden hashes from the post-Q1-fix build into root `baseline/hashes.txt`; update `docs/BASELINE.md` (S0 TestScene hashes remain historical/unreproducible). Verify the placeholder sphere is visible in the chosen poses.
+  - Delete `tools/BaselineDump.kt` in S8 (historical; imports jvmApp/AWT and cannot move into `shared/jvmTest`). Build the golden test with a `RecordingPainter` in `shared/jvmTest`.
+  - Do not move OBJ files in S8; keep them at `jvmApp/src/main/resources/models/` until S9 chooses the single shared location. S8 `shared:jvmTest` loads the three OBJ files via a test-only helper (Gradle-provided path/system property) and registers them in `ModelResources` before constructing `Game()` (the `Game()` constructor builds `SolarSystemScene` and needs all three models).
+  - Add `ModelResources.clear()` for test reset; include it in the global reset helper.
+  - Add `kotlin("test")` to `shared` test source sets; pass baseline/model paths to the JVM test task; SHA-256 golden tests live in `jvmTest`, pure logic tests in `commonTest`.
+  - Resolve QUIRK Q1 first in S8: single update pass and double camera/sun/planet/ship rates (including `SolarSystemScene`'s `pov.speed = 40.0 -> 80.0`, planet `revSpeed`/`rotSpeed`, sun `rotSpeed`, Ship `posFollow`/`rotFollow`/`effectFollow`; do not double amplitudes). Verify 40 x 25 ms W still ends at `final_pos 0.0 20.0 -70.0`.
+  - Add `Rng` in commonMain and replace direct `Random` calls in `SolarSystemScene`, `Planet.orbitAngle` (`Planet.kt:14`), and `Mesh3D.varyShading` (`Mesh3D.kt:26`). Seed before constructing `Game`; restore `Random.Default` in test reset.
+  - Global reset helper resets `Screen`, `Perspective.ASPECT_RATIO`, `RenderMode.current`, every mutable `Properties` field, `ZBuffer` (set viewport then `clear()`), `ModelResources`, and `Rng`; reset globals before constructing `Game`.
+  - `RecordingPainter.presentFrame` must copy `pixels.copyOf()` and record raw `0xAARRGGBB` values (alpha 0 = empty; no background compositing).
+  - Update `docs/BASELINE.md`/`docs/PROGRESS.md` for the new goldens and tool deletion.
+- Dead-code policy (user request): remove code that is unused and confirmed never needed, rather than carrying it for the port. Decisions from the S7 dead-code audit:
+  - `Properties.SMOOTH_SHADING` (`Properties.kt:14`): unused and has no effect; REMOVE in S8 (prefer a small separate `chore: remove unused SMOOTH_SHADING property` commit, or at least before writing the reset helper so it is not preserved there). Verify `git grep -n SMOOTH_SHADING` returns nothing.
+  - `Color.DARK_GRAY`, `Color.RED`, `Color.BLUE`, `Color.PINK`: currently unused but are small palette/API constants added in S3; keep for now (not part of S8 removal) unless the user later confirms removal. Revisit at S16 cleanup if still unused.
+  - `Light.createSpotLight` / `LightType.SPOT`: currently no callers after the S2 Flashlight removal, but spot-light support is an existing renderer feature and may be used by the upcoming showcase scene; KEEP (do not remove during the port).
+  - `Drawable` / `Game.drawables`: intentionally retained per Appendix C Q2; KEEP.
+  - `Hello.kt` in `shared`: keep until S9 replaces `WebMain.kt`, then remove in S9.
+  - `Camera.reset()` not clearing `isMoving`/`isRotating`: existing behavior; do NOT change during the port. Tests should use a fresh `Game` or call `releaseAll()`.
+- Suggested S8 commit order: (1) remove SMOOTH_SHADING (`chore`), (2) resolve Q1 (`refactor`), (3) add Rng + `ModelResources.clear()` (`refactor`), (4) add golden harness/unit tests/fresh baseline/delete `tools/BaselineDump.kt` (`test`), (5) docs update (`docs`).
