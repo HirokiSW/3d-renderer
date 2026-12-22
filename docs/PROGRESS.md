@@ -98,3 +98,23 @@
 - Open questions for the user: none
 - Notes for the next session:
   - S3 (`Color` replacement): `Flashlight` and `MountainsScene` no longer exist, so the `java.awt.Color` replacement list is the remaining files (`Properties`, `Light`, `Projector`, `ZBuffer`, `Triangle3D`, `TestScene`, `SolarSystemScene`, `Canvas` etc.) plus any search hits; do not recreate the deleted classes.
+
+## S3: Own `Color` type (2026-12-22)
+- Result: done
+- Commits: `b71a96e` `refactor: replace java.awt.Color with renderer Color`, followed by `docs: record S3 Color type progress` (docs)
+- Verified:
+  - Added `jvmApp/src/main/kotlin/renderer/graphics/Color.kt`: data class with `red`/`green`/`blue` Int, `require` 0..255 in red/green/blue order (same `IllegalArgumentException` as AWT), `rgb = 0xFF000000 or (r shl 16) or (g shl 8) or b`, and constants `WHITE`, `BLACK`, `GRAY`, `LIGHT_GRAY`, `DARK_GRAY`, `RED`, `GREEN`, `BLUE`, `PINK` with exact AWT values. `Color.pink` was not present in the post-cleanup TestScene, so no rename was needed.
+  - Replaced `java.awt.Color` imports with `renderer.graphics.Color` in `Properties`, `Light`, `Projector`, `ZBuffer`, `Triangle3D`, `TestScene`, `SolarSystemScene`. `Mesh3D` inferred the new type automatically.
+  - AWT conversion kept only in AWT drawing code: `Triangle3D.draw` converts `OUTLINE_COLOR` / `DEFAULT_FILL_COLOR` to `java.awt.Color` inline (nullable outline behavior unchanged until S4 moves this to `SwingPainter`), and `Canvas.paintComponent` converts `Properties.BACKGROUND_COLOR` for `g2d.background`. Repo-wide search confirms no `import java.awt.Color` remains.
+  - `.\gradlew.bat :jvmApp:clean :jvmApp:build` -> BUILD SUCCESSFUL (a first incremental `:jvmApp:build` failed with stale type errors against `java.awt.Color`; a clean build resolved it).
+  - Behavior comparison against pre-S3 HEAD `9b060ee` in a temporary git worktree: built both, compiled `tools/BaselineDump.kt` with `kotlinc-jvm 2.3.21` against each build, ran in separate temp scratch dirs. All 9 TestScene LIGHT/COLOR/SMOOTH hashes are identical between pre-S3 and post-S3, all 15 TestScene PNGs (all 5 modes x 3 poses) are byte-identical, and `motion.txt` is identical (`final_pos (0.0, 20.0, -70.0)`). SolarSystem PNGs remain unseeded-random visual references and rendered without errors.
+  - `.\gradlew.bat :jvmApp:installDist` then launched `jvmApp.bat`: process stayed alive 5 s with empty stdout/stderr, then terminated.
+  - Independent reviewer subagent found no issues.
+- Deviations from the plan:
+  - The S3 block still names "the three scenes" and `Flashlight`; per the S2 scene cleanup only `TestScene` and `SolarSystemScene` exist, so only those were changed. `DARK_GRAY`/`RED`/`PINK` etc. were added as constants even where currently unused.
+  - The S3 acceptance says S0 hashes should still match; because S2's user-requested scene cleanup already invalidated the S0 TestScene goldens (historical only), parity was verified as pre-S3 build vs post-S3 build (all 9 hashes and all 15 PNGs identical). S0 golden hashes remain historical until S8.
+- Open questions for the user: none
+- Notes for the next session:
+  - `Color` lives in `renderer.graphics` under `jvmApp/src/main/kotlin` (moves to `shared` in S7).
+  - `ZBuffer.shade` still constructs a `Color` per smooth pixel, exactly as before; S4 will change it to return `Int` directly without allocation and must keep the same `rgb` value.
+  - `ZBuffer` still owns a `BufferedImage`/`Graphics2D` `draw`, and `Triangle3D.draw` still uses `Graphics2D`/`Path2D`/`BasicStroke`; both are S4 targets now that their `Color` type is platform-neutral.
