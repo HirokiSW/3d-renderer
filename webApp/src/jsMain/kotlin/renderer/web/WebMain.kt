@@ -2,13 +2,19 @@ package renderer.web
 
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
+import renderer.constants.RenderMode
 import renderer.core.Game
+import renderer.core.InputKey
 import renderer.mesh.Mesh3D
 import renderer.platform.ModelResources
 import kotlin.js.Promise
 
 private external val console: dynamic
+
+private const val VIEWPORT_WIDTH = 640
+private const val VIEWPORT_HEIGHT = 360
 
 private fun fetchText(url: String): Promise<String> =
     window.fetch(url)
@@ -59,10 +65,59 @@ fun main() {
                 counts.add("$name (${mesh.tris.size} triangles)")
                 ModelResources.register(name, text)
             }
-            Game()
+            val game = Game()
+            val canvas = (document.getElementById("canvas") as? HTMLCanvasElement)
+                ?: throw IllegalStateException("Missing #canvas element")
+            canvas.width = VIEWPORT_WIDTH
+            canvas.height = VIEWPORT_HEIGHT
+            game.setViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
+
+            // Fresh Game starts on SolarSystemScene; key 6 advances to TestScene on update.
+            game.press(InputKey.NUM_6)
+            game.update(0)
+            game.release(InputKey.NUM_6)
+
+            val options = parseDevHash(window.location.hash)
+            val pose = WEB_POSES[options.poseIndex]
+            applyWebPose(game.pov, pose)
+            val mode = options.mode ?: RenderMode.current
+            RenderMode.switchTo(mode)
+
+            val painter = CanvasPainter(canvas)
+            game.render(painter)
+
             setElementHidden("loading", true)
-            setElementText("status", "Loaded ${entries.size} models: ${counts.joinToString(", ")}")
+            setElementText(
+                "status",
+                "Loaded ${entries.size} models: ${counts.joinToString(", ")} | " +
+                    "Rendered TestScene with ${mode.name} (pose: ${pose.name})"
+            )
             console.log("Game initialized with ${entries.size} models")
+            console.log("Rendered TestScene mode=${mode.name} pose=${pose.name}")
+
+            val compareValue = options.compareValue
+            if (compareValue != null) {
+                val baselineUrl = if (compareValue == "1") {
+                    "baseline/test_${pose.name}_${mode.name.lowercase()}.png"
+                } else {
+                    compareValue
+                }
+                val label = "test_${pose.name}_${mode.name.lowercase()}"
+                compareCanvasWithBaseline(
+                    canvas,
+                    baselineUrl,
+                    label,
+                    onResult = { line ->
+                        console.log(line)
+                        setElementText("status", line)
+                    },
+                    onError = { message ->
+                        console.error(message)
+                        setElementText("error", message)
+                        setElementHidden("error", false)
+                    }
+                )
+            }
         }
         .catch { error ->
             val message = error.message ?: error.toString()
