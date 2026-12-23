@@ -54,6 +54,19 @@ byte-identical between runs.
 > `shared/src/jvmTest/kotlin/renderer/GoldenTest.kt` and uses a test
 > `RecordingPainter`. The S0 `test_*` hashes remain historical at tag
 > `jvm-baseline`. See the S8 notes below and `docs/PROGRESS.md` (S8).
+>
+> **S10 update (2026-12-24):** S10 needs `baseline/test_<pose>_<mode>.png` for
+> web-vs-JVM pixel comparisons, but the S0 TestScene PNGs were historical old
+> teapot/flashlight captures removed in S4. Fresh post-S2 placeholder
+> `TestScene` PNGs (15 files, 3 poses x 5 modes) were captured on 2026-12-24
+> through the current JVM `SwingPainter` path using the S8 golden setup (seeded
+> `Rng = Random(0)`, same reset/model registration/key-6 scene switch/pose/mode
+> sequence, 640x360 viewport) and added to `baseline/`. A parallel raw-frame
+> capture from the same sequence matched all 9 `LIGHT`/`COLOR`/`SMOOTH` hashes
+> in `baseline/hashes.txt`. All 15 PNGs are opaque composited frames (alpha-0
+> framebuffer pixels appear black). These new `test_*` PNGs are **not** the
+> historical S0 teapot PNGs (historical copies remain only at tag
+> `jvm-baseline`); see `docs/PROGRESS.md` (S10).
 
 ## How the frames were generated
 
@@ -77,9 +90,10 @@ byte-identical between runs.
 
 ### PNG naming
 
-- `test_<pose>_<mode>.png`: `TestScene` S0 (old teapot/flashlight version),
-  3 poses x 5 modes (15 files; removed from `baseline/`, historical copies at
-  tag `jvm-baseline`).
+- `test_<pose>_<mode>.png`: `TestScene`, 3 poses x 5 modes (15 files). The
+  original S0 files were the old teapot/flashlight version, removed from
+  `baseline/` and historical at tag `jvm-baseline`; the current files are the
+  fresh post-S2 placeholder captures added in S10 (see the S10 update above).
 - `solar_start_<mode>.png`: `SolarSystemScene` startup pose, 5 modes.
 - `mountains_start_<mode>.png`: `MountainsScene` startup pose, 5 modes
   (removed from `baseline/`; historical copies remain at tag `jvm-baseline`).
