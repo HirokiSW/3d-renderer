@@ -19,7 +19,7 @@ class Game {
     private val controller = Controller(pov)
     private val renderables = mutableListOf<Renderable>()
     private val drawables = mutableListOf<Drawable>()
-    private val updatables = mutableListOf<Updatable>()
+    internal val updatables = mutableListOf<Updatable>()
     private val buildables = mutableListOf<Buildable>()
     private val lights = mutableListOf<Light>()
     private var sceneIndex = 0

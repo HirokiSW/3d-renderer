@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.Test
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -14,4 +15,14 @@ kotlin {
         browser()
         binaries.library()
     }
+    sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
+}
+
+tasks.named<Test>("jvmTest") {
+    systemProperty("test.models.dir", rootProject.file("jvmApp/src/main/resources/models").absolutePath)
+    systemProperty("test.baseline.dir", rootProject.file("baseline").absolutePath)
 }

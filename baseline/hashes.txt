@@ -1,0 +1,15 @@
+# SHA-256 of raw ZBuffer.pixels for TestScene (placeholder low_poly_sphere.obj), captured
+# from the post-Q1-fix JVM build (single update pass, seeded Rng = Random(0)).
+# Size: 640x360; 230400 Int values, row-major (idx = y * 640 + x).
+# Encoding: each 32-bit Int (0xAARRGGBB) as 4 little-endian bytes (low byte first); 921600 bytes total.
+# These replace the historical S0 TestScene hashes (removed after the S2 scene cleanup).
+# Format per line: <test_<pose>_<mode>> <lowercase hex sha256>
+test_default_light 8acfcc4b4d36cbda3f690b91da265db7a3c93ce9dbfbaf924689da0f833c2c10
+test_default_color 8acfcc4b4d36cbda3f690b91da265db7a3c93ce9dbfbaf924689da0f833c2c10
+test_default_smooth 61c2887d1f8443a8fb23eea886805f7dadb38c3c18fedab6616986d68449e192
+test_left_overview_light cbed41dc2aef1a541883813aaf896924236312a5f98e85cfd0b42f68e150f664
+test_left_overview_color cbed41dc2aef1a541883813aaf896924236312a5f98e85cfd0b42f68e150f664
+test_left_overview_smooth 5893021dee2f9b1890ad5ccca15c9cdd21f26ff53295a731d1f6b463dcebc0cb
+test_right_close_light 17d3f3142118ade2314594c4678e559389d258c7e455fde43e91d5c49ce23e33
+test_right_close_color 17d3f3142118ade2314594c4678e559389d258c7e455fde43e91d5c49ce23e33
+test_right_close_smooth 6784323583324ce407dabbccb1c4615e5294c4f594cee181c4f13520a9f5781b
