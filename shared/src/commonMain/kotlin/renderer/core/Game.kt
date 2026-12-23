@@ -50,13 +50,6 @@ class Game {
 
     fun update(elapsedMs: Int) {
         if (Properties.NEXT_SCENE_REQUESTED) toggleScene()
-        updateObjects(elapsedMs)
-    }
-
-    private fun updateObjects(elapsedMs: Int) {
-        // QUIRK Q1: the original update loop runs twice per frame (Appendix C, Q1).
-        // Preserve it for v1; fixing it would halve camera and animation speeds.
-        updatables.forEach { it.updateObject(elapsedMs) }
         updatables.forEach { it.updateObject(elapsedMs) }
     }
 

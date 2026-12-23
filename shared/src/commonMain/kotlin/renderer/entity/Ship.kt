@@ -10,9 +10,10 @@ import renderer.mesh.Mesh3D
 class Ship(val mesh: Mesh3D, val pov: Camera): Updatable {
     var offsetForward = 3.0
     var offsetUp = -0.8
-    var posFollow = 4.0
-    var rotFollow = 6.0
-    var effectFollow = 3.0
+    // Per-second follow rates (single update pass per frame; Q1 resolved in S8).
+    var posFollow = 8.0
+    var rotFollow = 12.0
+    var effectFollow = 6.0
     var pushAmount = 0.4
     var bankAmount = 0.35
     var yawAmount = 0.15
