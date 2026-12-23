@@ -8,4 +8,8 @@ object ModelResources {
     }
 
     fun read(name: String): String? = models[name]
+
+    fun clear() {
+        models.clear()
+    }
 }

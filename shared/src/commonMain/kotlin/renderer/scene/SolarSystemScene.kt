@@ -13,7 +13,7 @@ import renderer.entity.Star
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
 import renderer.graphics.Color
-import kotlin.random.Random
+import renderer.utility.Rng
 
 class SolarSystemScene(private val pov: Camera): Buildable {
     override fun build(
@@ -149,10 +149,10 @@ class SolarSystemScene(private val pov: Camera): Buildable {
         )
         val template = Mesh3D.loadOBJ("low_poly_sphere.obj")
         repeat(count) {
-            val dist = Random.nextDouble(minDist, maxDist)
+            val dist = Rng.random.nextDouble(minDist, maxDist)
             val star = Mesh3D(randomDirection()*dist, template.tris)
-            star.scale = Random.nextDouble(minScale, maxScale)
-            star.color = colors[Random.nextInt(colors.size)]
+            star.scale = Rng.random.nextDouble(minScale, maxScale)
+            star.color = colors[Rng.random.nextInt(colors.size)]
             star.emissive = true
             renderables.add(star)
         }
@@ -162,9 +162,9 @@ class SolarSystemScene(private val pov: Camera): Buildable {
         var v: Vector3
         do {
             v = Vector3(
-                Random.nextDouble(-1.0, 1.0),
-                Random.nextDouble(-1.0, 1.0),
-                Random.nextDouble(-1.0, 1.0)
+                Rng.random.nextDouble(-1.0, 1.0),
+                Rng.random.nextDouble(-1.0, 1.0),
+                Rng.random.nextDouble(-1.0, 1.0)
             )
         } while (v.length() !in 0.01..1.0)
         return v.normalize()

@@ -3,15 +3,15 @@ package renderer.entity
 import renderer.classifications.Updatable
 import renderer.math.Vector3
 import renderer.mesh.Mesh3D
+import renderer.utility.Rng
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.random.Random
 
 class Planet(val mesh: Mesh3D, val center: Vector3, val radius: Double): Updatable {
     var revSpeed = 0.0
     var rotSpeed = 0.0
-    private var orbitAngle = Random.nextDouble()*2.0*PI
+    private var orbitAngle = Rng.random.nextDouble()*2.0*PI
     private var spinAngle = 0.0
 
     init {

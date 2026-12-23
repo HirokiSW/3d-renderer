@@ -7,7 +7,7 @@ import renderer.math.Matrix4
 import renderer.math.Vector3
 import renderer.platform.ModelResources
 import renderer.utility.Projector
-import kotlin.random.Random
+import renderer.utility.Rng
 
 class Mesh3D(
         var pos : Vector3 = Vector3(),
@@ -23,7 +23,7 @@ class Mesh3D(
     var orientation: Matrix4? = null
 
     fun varyShading(amount: Double) {
-        for (tri in tris) tri.tint = 1.0 - Random.nextDouble()*amount
+        for (tri in tris) tri.tint = 1.0 - Rng.random.nextDouble()*amount
     }
 
     override fun trisToRender(pov: Camera): MutableList<Triangle3D> {
