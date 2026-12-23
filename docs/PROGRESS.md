@@ -278,3 +278,4 @@
   - `baseline/` contains `solar_start_*.png`, fresh `hashes.txt` (9 TestScene placeholder entries) and unchanged `motion.txt`; S0 TestScene PNGs and old hashes were already removed/historical.
   - `tools/BaselineDump.kt` no longer exists; golden/motion verification is in `shared/src/jvmTest`. `shared/src/commonTest/kotlin/renderer/testutil/` has reusable `RecordingPainter`, `resetGlobalState()`, `registerInlineModels()`; `shared/src/jvmTest` has `registerJvmModels()`, `readBaselineHashes()`, `sha256OfPixels()`.
   - `shared` still has `renderer.Hello.kt` used by `webApp` until S9 replaces it.
+- Follow-up: `shared/src/jvmTest/kotlin/renderer/GoldenTest.kt` package corrected from `renderer.jvmtest` to `renderer` to match its path (helper imports now come from `renderer.jvmtest`); `.\gradlew.bat :shared:jvmTest` passed (25 tests).
