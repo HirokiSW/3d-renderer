@@ -1,5 +1,6 @@
 package renderer.utility
 
+import renderer.constants.Screen
 import renderer.math.Vector3
 import renderer.mesh.Triangle3D
 import renderer.testutil.resetGlobalState
@@ -136,23 +137,67 @@ class ClipperTest {
     }
 
     @Test
-    fun screenClipPartlyInsideInterpolatesVertices() {
+    fun screenClipPartlyInsideInterpolatesAttributes() {
+        Screen.WIDTH = 101
+        Screen.HEIGHT = 400
         val tri = triangle(
-            Vector3(400.0, 100.0, 0.5),
-            Vector3(900.0, 100.0, 0.5),
-            Vector3(400.0, 400.0, 0.5)
+            p1 = Vector3(50.0, 100.0, 0.5, 1.0),
+            p2 = Vector3(150.0, 100.0, 0.5, 3.0),
+            p3 = Vector3(50.0, 300.0, 0.5, 1.0),
+            n1 = Vector3(1.0, 0.0, 0.0),
+            n2 = Vector3(0.0, 1.0, 0.0),
+            n3 = Vector3(0.0, 0.0, 1.0),
+            wp1 = Vector3(2.0, 0.0, 0.0),
+            wp2 = Vector3(10.0, 20.0, 30.0),
+            wp3 = Vector3(0.0, 4.0, 8.0)
         )
         val clipped = Clipper.screenClip(tri)
         assertEquals(2, clipped.size)
         for (cut in clipped) {
             for (p in listOf(cut.p1, cut.p2, cut.p3)) {
                 assertTrue(p.x >= -1e-9, "x must stay >= 0, was ${p.x}")
-                assertTrue(p.x <= 799.0 + 1e-9, "x must stay <= 799, was ${p.x}")
+                assertTrue(p.x <= 100.0 + 1e-9, "x must stay <= 100, was ${p.x}")
             }
         }
-        // Right clip plane is x = Screen.WIDTH - 1 = 799.
-        val clippedXs = clipped.flatMap { listOf(it.p1.x, it.p2.x, it.p3.x) }
-        assertTrue(clippedXs.any { abs(it - 799.0) < 1e-9 })
+        // Right clip plane is x = Screen.WIDTH - 1 = 100.
+        // sharedPoint = p1->p2 at t=0.5 = (100,100), otherPoint = p3->p2 at t=0.5 = (100,200).
+        val first = clipped[0]
+        val second = clipped[1]
+        assertNear(100.0, first.p3.x)
+        assertNear(100.0, first.p3.y)
+        assertNear(2.0, first.p3.w)
+        assertNear(100.0, second.p2.x)
+        assertNear(100.0, second.p2.y)
+        assertNear(2.0, second.p2.w)
+        assertNear(100.0, second.p3.x)
+        assertNear(200.0, second.p3.y)
+        assertNear(2.0, second.p3.w)
+
+        // wa = 1.0*0.5, wb = 3.0*0.5 -> (start*0.5 + end*1.5) / 2.
+        val root10 = sqrt(10.0)
+        val sharedNormal = first.n3
+        assertNear(1.0 / root10, sharedNormal.x)
+        assertNear(3.0 / root10, sharedNormal.y)
+        assertNear(0.0, sharedNormal.z)
+        assertNear(second.n2.x, sharedNormal.x)
+        assertNear(second.n2.y, sharedNormal.y)
+        assertNear(second.n2.z, sharedNormal.z)
+        val otherNormal = second.n3
+        assertNear(0.0, otherNormal.x)
+        assertNear(3.0 / root10, otherNormal.y)
+        assertNear(1.0 / root10, otherNormal.z)
+
+        // sharedWorld = (wp1*0.5 + wp2*1.5)/2 = (8, 15, 22.5).
+        assertNear(8.0, first.wp3.x)
+        assertNear(15.0, first.wp3.y)
+        assertNear(22.5, first.wp3.z)
+        assertNear(8.0, second.wp2.x)
+        assertNear(15.0, second.wp2.y)
+        assertNear(22.5, second.wp2.z)
+        // otherWorld = (wp3*0.5 + wp2*1.5)/2 = (7.5, 16, 24.5).
+        assertNear(7.5, second.wp3.x)
+        assertNear(16.0, second.wp3.y)
+        assertNear(24.5, second.wp3.z)
     }
 
     private fun assertNear(expected: Double, actual: Double) {
