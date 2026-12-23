@@ -47,6 +47,14 @@ byte-identical between runs.
 > will capture fresh TestScene goldens (or drop TestScene goldens) per the S2
 > note in `docs/PROGRESS.md`. See `docs/PROGRESS.md` (S2) for details.
 
+> **S8 update (2026-12-23):** fresh `TestScene` golden hashes were captured from
+> the post-Q1-fix build (single update pass, doubled speeds, seeded `Rng`) and
+> written to `baseline/hashes.txt` (9 entries, same naming and byte encoding as
+> below). `tools/BaselineDump.kt` was deleted; the golden test now lives in
+> `shared/src/jvmTest/kotlin/renderer/GoldenTest.kt` and uses a test
+> `RecordingPainter`. The S0 `test_*` hashes remain historical at tag
+> `jvm-baseline`. See the S8 notes below and `docs/PROGRESS.md` (S8).
+
 ## How the frames were generated
 
 - The tool sets `Screen.WIDTH = 640`, `Screen.HEIGHT = 360`, and
@@ -100,6 +108,26 @@ For each pose, PNGs are written for all five modes; hashes are recorded only
 for `LIGHT`, `COLOR`, and `SMOOTH` (the z-buffer modes). `WIREFRAME` and `SOLID`
 are visual references only.
 
+### Fresh TestScene goldens (S8)
+
+Captured from the post-Q1-fix build on 2026-12-23 with the post-S2 placeholder
+`TestScene` (`low_poly_sphere.obj` at `(10.0, 0.0, 10.0)`, environment lights
+unchanged). The capture path is the same as the golden test:
+`resetGlobalState()`, `Rng.random = Random(0)`, register the three real OBJ files
+from `jvmApp/src/main/resources/models` into `ModelResources`, construct `Game`,
+`setViewport(640, 360)`, switch to `TestScene` through key 6 + `update(0)`, apply
+the pose, switch to the mode, and render through `RecordingPainter`. The hashed
+buffer is the `presentFrame` argument copied raw (`0xAARRGGBB`, alpha 0 = empty).
+
+- The S0 poses were kept unchanged (`default`, `left_overview`, `right_close`).
+- The placeholder sphere is visible in every pose: non-zero pixel counts at
+  640x360 are 1355 (`default`, bbox x 477-526, y 162-197), 175 (`left_overview`,
+  bbox x 356-371, y 166-180) and 5501 (`right_close`, bbox x 509-617, y 160-226).
+- `baseline/hashes.txt` has 9 fresh entries (`test_<pose>_<light|color|smooth>`);
+  the historical S0 file with the teapot/flashlight is only at tag `jvm-baseline`.
+- Golden test: `.\gradlew.bat :shared:jvmTest` (25 tests total; the same task
+  also compiles `commonTest` for JS via `.\gradlew.bat :shared:compileTestKotlinJs`).
+
 ### Hash byte encoding
 
 - Buffer: `ZBuffer.pixels` (`IntArray`), size `640 * 360 = 230400` Int values.
@@ -109,8 +137,9 @@ are visual references only.
   16-23, bits 24-31. Total hashed bytes: `230400 * 4 = 921600`.
 - SHA-256 digest is written as lowercase hex.
 - At S0, `baseline/hashes.txt` had lines `<test_<pose>_<mode>> <sha256>` (9
-  entries). The file was removed from `baseline/` with the obsolete TestScene
-  artifacts; historical copies remain at tag `jvm-baseline`.
+  entries). That file was removed with the obsolete TestScene artifacts after
+  S2. At S8 it was recreated with fresh TestScene placeholder hashes using the
+  same format; historical S0 copies remain at tag `jvm-baseline`.
 
 ### Visual-only scenes
 
@@ -144,6 +173,17 @@ Per `updatePositions` call, `Canvas` runs `updatables.forEach` twice
 `2 * 40.0 * 0.025 = 2.0` on z per call, `40 * 2.0 = 80.0` total. Without the
 double update loop the final z would be `-110.0`. Preserve this behavior.
 
+> **S8 update (2026-12-23):** Q1 was resolved at the start of S8 (R11): `Game.update`
+> now runs one update pass, and per-second rates were doubled to preserve apparent
+> speed (`pov.speed` 40.0 -> 80.0, planet `revSpeed`/`rotSpeed`, sun `rotSpeed`,
+> Ship `posFollow`/`rotFollow`/`effectFollow`, `Properties.DEFAULT_CAMERA_SPEED`
+> 5.0 -> 10.0 and `DEFAULT_CAMERA_ROT_SPEED` 1.0 -> 2.0; amplitudes unchanged).
+> With `pov.speed = 80.0` and one pass, holding W for 40 updates of 25 ms from
+> `(0, 20, -150)` still ends at `(0.0, 20.0, -70.0)`. `baseline/motion.txt` is kept
+> byte-identical (its header text is historical); the jvmTest motion test reads
+> `final_pos` from it and asserts the same result. The original paragraph above
+> documents the S0 capture.
+
 ## Tests summary (S0 acceptance)
 
 - Two consecutive tool runs produced identical `baseline/hashes.txt` and
@@ -152,3 +192,15 @@ double update loop the final z would be `-110.0`. Preserve this behavior.
   `System.Drawing.Image`). After the S4 cleanups, only the 5 `solar_start_*.png`
   visual references and `motion.txt` remain in `baseline/`.
 - `git diff jvm-baseline -- src/ pom.xml` is empty (no renderer or build change).
+
+## Tests summary (S8 acceptance)
+
+- `.\gradlew.bat :shared:jvmTest` passed 25 tests across `commonTest` (OBJ parser,
+  `Vector3`/`Matrix4`, `Clipper`, `Game.update`/camera/motion, render determinism,
+  LIGHT-vs-COLOR colour selection) and `jvmTest` (TestScene golden hashes, motion
+  baseline).
+- Deliberately swapping two colour channels in `ZBuffer.shade` made
+  `GoldenTest.testSceneGoldenHashesMatchBaseline` fail; the change was reverted
+  and the suite passed again.
+- `.\gradlew.bat :shared:compileTestKotlinJs` compiled the JS test sources.
+- `.\gradlew.bat :jvmApp:build` still succeeds after the S8 changes.
