@@ -23,6 +23,6 @@ kotlin {
 }
 
 tasks.named<Test>("jvmTest") {
-    systemProperty("test.models.dir", rootProject.file("jvmApp/src/main/resources/models").absolutePath)
+    systemProperty("test.models.dir", rootProject.file("shared/src/commonMain/resources/models").absolutePath)
     systemProperty("test.baseline.dir", rootProject.file("baseline").absolutePath)
 }

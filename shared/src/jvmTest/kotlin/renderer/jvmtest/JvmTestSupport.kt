@@ -14,7 +14,7 @@ object JvmTestPaths {
         requireNotNull(System.getProperty(name)) { "Missing system property $name (configured in shared/build.gradle.kts)" }
 }
 
-/** Loads the real OBJ files from `jvmApp/src/main/resources/models` into [ModelResources]. */
+/** Loads the real OBJ files from `shared/src/commonMain/resources/models` into [ModelResources]. */
 fun registerJvmModels() {
     ModelResources.clear()
     val dir = JvmTestPaths.modelsDir

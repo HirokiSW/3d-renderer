@@ -21,7 +21,7 @@ application {
 }
 
 val generateModelIndex by tasks.registering {
-    val modelsDir = layout.projectDirectory.dir("src/main/resources/models")
+    val modelsDir = rootProject.layout.projectDirectory.dir("shared/src/commonMain/resources/models")
     val outputDir = layout.buildDirectory.dir("generated/modelIndex")
     inputs.dir(modelsDir)
     outputs.dir(outputDir)
