@@ -11,6 +11,5 @@ object Properties {
     var INVERTED_PITCH = true
     val CULLED_MODES = listOf(RenderMode.SOLID)
     var BACKGROUND_COLOR: Color = Color.BLACK
-    var SMOOTH_SHADING = true
     var NEXT_SCENE_REQUESTED = false
 }
