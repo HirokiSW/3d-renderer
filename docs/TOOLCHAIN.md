@@ -38,9 +38,11 @@ Not required for the S1 hello-world on Kotlin 2.3.10. `WebMain.kt` uses `kotlinx
 
 ## Module layout
 
-- `shared`: Kotlin Multiplatform (`jvm()` and `js { browser(); binaries.library() }`); `commonMain` exposes `renderer.hello()`.
-- `jvmApp`: `kotlin("jvm")` + `application`, `mainClass = "renderer.MainKt"`; prints the shared greeting.
-- `webApp`: Kotlin Multiplatform JS browser executable (`outputFileName = "renderer.js"`); `WebMain.kt` writes the shared greeting into `index.html`.
+Updated in S9 to match the current skeleton (the S1 hello-world has been removed):
+
+- `shared`: Kotlin Multiplatform (`jvm()` and `js { browser(); binaries.library() }`); `commonMain` holds the renderer code and the single copy of the OBJ models under `shared/src/commonMain/resources/models/`.
+- `jvmApp`: `kotlin("jvm")` + `application`, `mainClass = "renderer.MainKt"`; `generateModelIndex` scans the shared models folder and writes `models/index.txt`.
+- `webApp`: Kotlin Multiplatform JS browser executable (`js(IR)`, `outputFileName = "renderer.js"`); `WebMain.kt` fetches `models/index.txt` and all models, registers them in `ModelResources`, prints triangle counts, and constructs `Game`. `index.html` and `style.css` provide the canvas plus loading/error/status UI.
 - Version catalog: `gradle/libs.versions.toml`.
 
 ## Commands and S1 results
