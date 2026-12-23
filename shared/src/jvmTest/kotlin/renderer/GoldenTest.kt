@@ -1,13 +1,18 @@
-package renderer.jvmtest
+package renderer
 
 import renderer.constants.RenderMode
 import renderer.core.Camera
 import renderer.core.Game
 import renderer.core.InputKey
+import renderer.jvmtest.JvmTestPaths
+import renderer.jvmtest.readBaselineHashes
+import renderer.jvmtest.registerJvmModels
+import renderer.jvmtest.sha256OfPixels
 import renderer.math.Vector3
 import renderer.testutil.RecordingPainter
 import renderer.testutil.resetGlobalState
 import renderer.utility.Rng
+import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,7 +89,7 @@ class GoldenTest {
         repeat(40) { game.update(25) }
         game.release(InputKey.W)
 
-        val motionFile = java.io.File(JvmTestPaths.baselineDir, "motion.txt")
+        val motionFile = File(JvmTestPaths.baselineDir, "motion.txt")
         assertTrue(motionFile.isFile, "Missing motion baseline: ${motionFile.absolutePath}")
         val finalLine = motionFile.readLines(Charsets.UTF_8)
             .map { it.trim() }
