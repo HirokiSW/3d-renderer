@@ -124,10 +124,17 @@ As expected, 4x CPU throttling makes this software-rendered headless run fall we
 
 ## Chosen defaults and trade-offs
 
-- Default web canvas remains **640x360 CSS** with DPR-following internal resolution up to **`PIXEL_BUDGET = 500_000` pixels**; 640x360 at DPR 1 is 230,400 pixels and is not capped. No fallback resolution reduction was needed.
+- Default web canvas is **640x360 CSS** in S12; S13 raises the live canvas ceiling to a responsive **16:9, up to 960 CSS px wide** (fits the available viewport width/height) with the controls panel below it. See the S13 update below. The internal-resolution policy is unchanged: backing store = CSS size × real `devicePixelRatio`, uniformly capped at **`PIXEL_BUDGET = 500_000` pixels**. At 1000x800 DPR 1 the S13 default is 960x540 CSS / **942x530 internal** (499,260 px), the S12 960x540 CSS / 500k-capped configuration.
 - `960x540` CSS is intentionally scaled to **942x530** (499,260 px) by the existing 500k cap; this is the documented configuration, not an uncapped benchmark result.
 - Shared renderer optimizations were kept because the profile showed geometry processing dominated and web-side cap/blit were already present; all shared changes preserve arithmetic/order and pass the 25 JVM tests and golden hashes.
 - WIREFRAME/SOLID Canvas 2D batching and further object pooling were not added in S12; they remain optional follow-ups if later profiling or lower-throttle hardware requires them. Web Workers, OffscreenCanvas, and Wasm were not used (out of scope).
+
+## S13 update: overlay UI layout and canvas ceiling (2026-12-24)
+
+- S13 changes the live presentation: the canvas is a responsive 16:9 element capped at **960 CSS px wide** (fits available viewport width/height), canvas centered with a compact controls panel below it. The internal resolution policy (`WebLoop`) is unchanged (CSS size × real DPR, uniform cap at `PIXEL_BUDGET = 500_000`): at 1000x800 DPR 1 the live default CSS canvas is 960x540 -> internal **942x530** (499,260 px), which is the same configuration measured in S12 as "960x540 CSS / 500k-capped" at **37.33 fps** average (38.70, 36.06, 37.24).
+- Quick post-S13 check at the new default (same protocol/environment as S12: headless Chrome 159.0.8154.113 `--headless=new --disable-gpu --no-sandbox`, 1000x800 viewport, DPR 1, `SolarSystemScene` `SMOOTH` `#mode=5`, `?fps`, 2 s warm-up, 10 s rAF sample, 3 fresh-navigation runs): **40.00, 43.37, 41.83 fps; average 41.73 fps** (avg frame 24.999, 23.055, 23.905 ms; p95 33.4 ms all runs; worst 50.0, 33.5, 50.0 ms; CSS 960x540 / internal 942x530, 0 console errors). The >= 30 fps SMOOTH target is met at the new desktop default; no broader S12 matrix re-run was done.
+- Dev harness compatibility: whenever `#pose` or `#compare` activates the S10/S11 TestScene baseline harness, the page sets `body.harness` and pins the canvas to **640x360 CSS/internal** regardless of DPR. All 15 baseline comparisons still match the S10 table (LIGHT/COLOR/SMOOTH 0 differing pixels, max channel diff 0; WIREFRAME/SOLID counts unchanged), so the S12 640x360 tables remain valid for that pinned harness only, not the new live default.
+- FPS overlay is now controlled by the compact **FPS toggle** in the controls panel. Default off unless `?fps` is in the URL; turning it off hides `#fps-overlay`, clears it, skips per-frame DOM writes, and `WebLoop` skips the overlay clock/work measurements when disabled. No CI performance gate was added.
 
 ## Deviations from the older plan wording
 
