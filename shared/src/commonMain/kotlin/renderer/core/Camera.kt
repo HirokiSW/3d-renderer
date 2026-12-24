@@ -38,6 +38,18 @@ class Camera(var pos: Vector3 = Vector3()): Updatable {
         if (isMoving[Direction.BACKWARD] == true)   move(forward, -speed*dt)
     }
 
+    /**
+     * Applies a relative look rotation for pointer/touch drag controls, without touching the
+     * keyboard movement/rotation flags.
+     *
+     * @param dx yaw angle in radians; positive turns the view right.
+     * @param dy pitch angle in radians; positive looks up.
+     */
+    fun look(dx: Double, dy: Double) {
+        if (dx != 0.0) yaw(dx)
+        if (dy != 0.0) pitch(-dy)
+    }
+
     private fun handleRotation(timeElapsedInMillis: Int) {
         val dt = timeElapsedInMillis/1000.0
         if (isRotating[Direction.RIGHT] == true)    yaw(rotSpeed*dt)

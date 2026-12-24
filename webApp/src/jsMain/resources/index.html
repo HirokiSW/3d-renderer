@@ -26,6 +26,19 @@
                 </div>
                 <button type="button" id="fps-toggle" aria-pressed="false" aria-label="Show FPS overlay">FPS</button>
             </div>
+            <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+                <div class="touch-pad" role="group" aria-label="Move">
+                    <button type="button" id="touch-forward" class="touch-btn pad-north" aria-label="Move forward">&#9650;</button>
+                    <button type="button" id="touch-left" class="touch-btn pad-west" aria-label="Move left">&#9664;</button>
+                    <button type="button" id="touch-right" class="touch-btn pad-east" aria-label="Move right">&#9654;</button>
+                    <button type="button" id="touch-back" class="touch-btn pad-south" aria-label="Move backward">&#9660;</button>
+                </div>
+                <div class="touch-elevation" role="group" aria-label="Move up or down">
+                    <button type="button" id="touch-up" class="touch-btn" aria-label="Move up">Up</button>
+                    <button type="button" id="touch-down" class="touch-btn" aria-label="Move down">Down</button>
+                </div>
+                <p class="touch-hint">Drag the view to look around.</p>
+            </div>
             <p id="status" role="status" aria-live="polite" hidden></p>
             <ul class="legend" aria-label="Keyboard controls">
                 <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>

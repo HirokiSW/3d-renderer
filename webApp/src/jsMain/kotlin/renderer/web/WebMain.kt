@@ -85,6 +85,8 @@ fun main() {
             val painter = CanvasPainter(canvas)
             val input = WebInput(game)
             input.attach()
+            val touchControls = TouchControls(game, canvas)
+            touchControls.attach()
             val perfOverlay = PerfOverlay.create(window.location.search)
             val controls = ControlsUi(game, perfOverlay)
             controls.attach()
