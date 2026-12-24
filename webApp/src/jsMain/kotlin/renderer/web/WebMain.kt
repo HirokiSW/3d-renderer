@@ -35,6 +35,7 @@ private fun setElementHidden(id: String, hidden: Boolean) {
 fun main() {
     setElementHidden("error", true)
     setElementHidden("controls", true)
+    setElementHidden("status", true)
     setElementHidden("loading", false)
     setElementText("loading", "Loading models...")
     setElementText("status", "")
@@ -54,13 +55,11 @@ fun main() {
             Promise.all(requests)
         }
         .then { entries ->
-            val counts = mutableListOf<String>()
             for (entry in entries) {
                 val name = entry.first
                 val text = entry.second
                 val mesh = Mesh3D.parseOBJ(text)
                 println("Model $name: ${mesh.tris.size} triangles")
-                counts.add("$name (${mesh.tris.size} triangles)")
                 ModelResources.register(name, text)
             }
             val game = Game()
@@ -108,10 +107,6 @@ fun main() {
             } else {
                 "Running $sceneName with ${mode.name}"
             }
-            setElementText(
-                "status",
-                "Loaded ${entries.size} models: ${counts.joinToString(", ")} | $renderedText"
-            )
             console.log("Game initialized with ${entries.size} models")
             console.log(renderedText)
 
@@ -130,6 +125,7 @@ fun main() {
                     onResult = { line ->
                         console.log(line)
                         setElementText("status", line)
+                        setElementHidden("status", false)
                     },
                     onError = { message ->
                         console.error(message)
