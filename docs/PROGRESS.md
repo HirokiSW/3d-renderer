@@ -371,3 +371,17 @@
   - `WebLoop.kt` owns loop timing (`MAX_ELAPSED_MS = 100`), resize/DPR handling and `PIXEL_BUDGET = 500_000`; `CanvasPainter` still caches its `ImageData` and recreates it automatically when the canvas size changes. No per-frame DOM writes or `setViewport` calls unless size/DPR changes.
   - S12 performance can build on this loop: SMOOTH at 640x360 runs on every rAF with no throttling; `?fps`/dev overlay and measurement are still to be added. S13 overlay should keep key handling on `window` and can use the existing `#status` only as initial text (currently set once at load / by the dev comparison).
   - No shared/JVM code changed in S11; the 25 JVM tests remain the regression check. The `s11-functional.js` and `s11-soak.js` scripts lived in the temp folder only (not committed).
+
+## S12 pre-decisions (locked before S12 starts, 2026-12-24)
+These decisions were agreed with the user in a separate chat. Read this section before starting S12 (Performance) on `kmp-web`; where it is more specific than the plan's S12 block, follow this section and record the deviation in the S12 entry. No S12 code has been started yet.
+
+- **Acceptance resolution:** target 30 fps in SMOOTH mode at the default `640x360` CSS size and DPR 1 (`230,400` pixels). The existing `PIXEL_BUDGET = 500_000` is only the maximum resize/DPR cap, not the acceptance target.
+- **960x540 handling:** measure the current 500k-capped result (`~942x530`) and label it "960x540 CSS / 500k-capped". Do not raise the budget for an uncapped diagnostic and do not skip the measurement.
+- **30 fps definition:** steady-state average >= 30 fps after warm-up; report p95 and worst frame time as diagnostics. Suggested protocol: Chrome, 1000x800 viewport, DPR 1, fixed pose, 2 s warm-up, 10 s sample, 3 runs; record the machine/conditions. Warm-up frames and startup are excluded from the average. The throttled-CPU run is informational only and not an acceptance gate.
+- **Scene scope:** measure and report `SolarSystemScene` only. Do not benchmark `TestScene` and do not recreate `MountainsScene` despite the plan's older S12 wording (only `SolarSystemScene` and `TestScene` exist after S2; record this deviation).
+- **Optimization boundary:** make web-only changes first (`CanvasPainter`, `WebLoop`). Modify shared renderer code only if measurements prove it is necessary; any shared change must keep `:shared:jvmTest` (25 tests) passing and JVM/golden output unchanged. Prioritize SMOOTH mode; defer or skip WIREFRAME/SOLID Canvas 2D batching if SMOOTH already meets the target.
+- **Timebox / stop rule:** one measurement pass plus the plan's ordered fixes (pixel budget cap; typed-array blit fast path; Canvas 2D batching for WIREFRAME/SOLID if needed; allocation audit and pooling only where measurements show real GC pauses), re-measuring after each change, then stop and report.
+- **Fallback if still below 30 fps:** lower the default pixel budget/resolution and document the chosen resolution and trade-off in `docs/PERFORMANCE.md`; this is a valid accepted outcome. Do not escalate to Web Workers, OffscreenCanvas or Wasm in S12 (out of scope / post-v1 backlog).
+- **Evidence and infrastructure:** add only a minimal dev-only `?fps` overlay and `docs/PERFORMANCE.md`; no CI performance gate. Polished overlay UI and the optional FPS toggle remain S13 work.
+- **Commit:** expected S12 commit per Appendix F is `perf: tune web rendering performance` on `kmp-web`.
+- **Open questions:** none for S12.
