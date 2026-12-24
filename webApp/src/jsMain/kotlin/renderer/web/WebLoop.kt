@@ -50,7 +50,9 @@ internal class WebLoop(
     private val game: Game,
     private val canvas: HTMLCanvasElement,
     private val painter: CanvasPainter,
-    private val perfOverlay: PerfOverlay? = null
+    private val perfOverlay: PerfOverlay? = null,
+    private val fixedViewport: ViewportSize? = null,
+    private val onAfterUpdate: (() -> Unit)? = null
 ) {
     private var lastTimestamp: Double? = null
     private var frameRequest: Int? = null
@@ -65,6 +67,7 @@ internal class WebLoop(
 
         // Draw one frame immediately so the canvas is not blank while the first rAF is pending.
         game.update(0)
+        onAfterUpdate?.invoke()
         game.render(painter)
         scheduleFrame()
     }
@@ -80,7 +83,7 @@ internal class WebLoop(
     private fun onFrame(timestamp: Double) {
         if (isDocumentHidden()) {
             lastTimestamp = null
-            perfOverlay?.reset()
+            resetPerfOverlay()
             return
         }
         // A browser zoom or monitor change can alter devicePixelRatio without a resize event.
@@ -94,16 +97,18 @@ internal class WebLoop(
             ((timestamp - previous).toInt()).coerceIn(0, MAX_ELAPSED_MS)
         }
         lastTimestamp = timestamp
-        val overlay = perfOverlay
+        // When the overlay is disabled, skip its per-frame clock/work measurements entirely.
+        val overlay = perfOverlay?.takeIf { it.enabled }
         val workStart = if (overlay != null) nowMs() else 0.0
         game.update(elapsed)
+        onAfterUpdate?.invoke()
         game.render(painter)
         if (overlay != null) overlay.recordFrame(timestamp, nowMs() - workStart)
         scheduleFrame()
     }
 
     private fun onVisibilityChanged() {
-        perfOverlay?.reset()
+        resetPerfOverlay()
         if (isDocumentHidden()) {
             frameRequest?.let { window.asDynamic().cancelAnimationFrame(it) }
             frameRequest = null
@@ -116,14 +121,24 @@ internal class WebLoop(
         }
     }
 
+    private fun resetPerfOverlay() {
+        val overlay = perfOverlay
+        if (overlay != null && overlay.enabled) overlay.reset()
+    }
+
     private fun nowMs(): Double = window.asDynamic().performance.now() as Double
 
     private fun updateViewport() {
-        val rect = canvas.getBoundingClientRect()
-        val cssWidth = if (rect.width > 0.0) rect.width else canvas.width.toDouble().coerceAtLeast(1.0)
-        val cssHeight = if (rect.height > 0.0) rect.height else canvas.height.toDouble().coerceAtLeast(1.0)
         val ratio = window.devicePixelRatio
-        val size = computeViewportSize(cssWidth, cssHeight, ratio)
+        val fixed = fixedViewport
+        val size = if (fixed != null) {
+            fixed
+        } else {
+            val rect = canvas.getBoundingClientRect()
+            val cssWidth = if (rect.width > 0.0) rect.width else canvas.width.toDouble().coerceAtLeast(1.0)
+            val cssHeight = if (rect.height > 0.0) rect.height else canvas.height.toDouble().coerceAtLeast(1.0)
+            computeViewportSize(cssWidth, cssHeight, ratio)
+        }
         devicePixelRatio = ratio
         if (size.width == viewportWidth && size.height == viewportHeight) return
         viewportWidth = size.width

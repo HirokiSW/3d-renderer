@@ -1,3 +1,15 @@
+:root {
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 html, body {
     margin: 0;
     padding: 0;
@@ -11,16 +23,27 @@ main {
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
     padding: 1rem;
 }
 
+/* 16:9 canvas: fits viewport width/height, capped at 960 CSS px wide. */
 canvas {
     display: block;
-    width: min(100%, 640px);
+    width: min(100%, 960px, max(240px, calc((100vh - 12rem) * 1.7778)));
     height: auto;
     aspect-ratio: 16 / 9;
     background: #000;
     image-rendering: pixelated;
+}
+
+/* Dev baseline harness (#pose/#compare): pin the displayed canvas to the baseline 640x360. */
+body.harness canvas {
+    width: 640px;
+    height: 360px;
+    max-width: none;
 }
 
 p {
@@ -32,8 +55,83 @@ p {
     color: #ff6b6b;
 }
 
+#controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    width: min(100%, 960px);
+    padding: 0.65rem 0.75rem;
+    background: #181818;
+    border: 1px solid #333;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+}
+
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+button, select {
+    font: inherit;
+    color: #eee;
+    background: #262626;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 0.3rem 0.55rem;
+    cursor: pointer;
+}
+
+button:hover, select:hover {
+    background: #333;
+}
+
+button:focus-visible, select:focus-visible {
+    outline: 2px solid #8cc8ff;
+    outline-offset: 2px;
+}
+
+button[aria-pressed="true"] {
+    background: #2d5b86;
+    border-color: #8cc8ff;
+    color: #fff;
+}
+
 #status {
     color: #9ad;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #bbb;
+    font-size: 0.82rem;
+}
+
+.legend kbd {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.8em;
+    padding: 0.05rem 0.3rem;
+    margin-right: 0.1rem;
+    border: 1px solid #555;
+    border-radius: 3px;
+    background: #222;
+    color: #eee;
 }
 
 #fps-overlay {

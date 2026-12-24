@@ -5,7 +5,7 @@ import org.w3c.dom.HTMLElement
 
 internal const val PERF_OVERLAY_INTERVAL_MS = 500.0
 
-/** Dev-only `?fps` query flag: presence enables the minimal FPS/frame-time overlay. */
+/** `?fps` query flag: presence enables the FPS/frame-time overlay on startup. */
 internal fun isPerfOverlayRequested(search: String): Boolean {
     val raw = search.removePrefix("?")
     if (raw.isEmpty()) return false
@@ -16,11 +16,16 @@ internal fun isPerfOverlayRequested(search: String): Boolean {
 }
 
 /**
- * Minimal dev-only FPS and frame-time overlay enabled with `?fps`. Shows the rolling FPS
- * (from `requestAnimationFrame` timestamps), average/worst frame interval and average JS work
- * time. It is updated every [PERF_OVERLAY_INTERVAL_MS] and does no per-frame DOM writes.
+ * FPS and frame-time overlay (the compact `#fps-overlay` readout). Enabled with `?fps` or the
+ * controls-panel toggle. Shows the rolling FPS (from `requestAnimationFrame` timestamps),
+ * average/worst frame interval and average JS work time, updated at most every
+ * [PERF_OVERLAY_INTERVAL_MS]. When disabled it is hidden and does no per-frame DOM writes; the
+ * loop also skips its per-frame clock calls.
  */
-internal class PerfOverlay(private val element: HTMLElement) {
+internal class PerfOverlay(private val element: HTMLElement, enabled: Boolean = false) {
+    var enabled: Boolean = enabled
+        private set
+
     private var previousTimestamp: Double? = null
     private var windowStart = 0.0
     private var lastDisplay = 0.0
@@ -28,6 +33,19 @@ internal class PerfOverlay(private val element: HTMLElement) {
     private var frameTimeSum = 0.0
     private var maxFrameTime = 0.0
     private var workTimeSum = 0.0
+
+    init {
+        element.hidden = !enabled
+        if (!enabled) element.textContent = ""
+    }
+
+    fun setEnabled(value: Boolean) {
+        if (enabled == value) return
+        enabled = value
+        element.hidden = !value
+        element.textContent = ""
+        reset()
+    }
 
     fun reset() {
         previousTimestamp = null
@@ -37,6 +55,7 @@ internal class PerfOverlay(private val element: HTMLElement) {
     }
 
     fun recordFrame(timestamp: Double, workMs: Double) {
+        if (!enabled) return
         val previous = previousTimestamp
         previousTimestamp = timestamp
         if (previous == null) {
@@ -74,11 +93,9 @@ internal class PerfOverlay(private val element: HTMLElement) {
     }
 
     companion object {
-        fun createIfRequested(search: String): PerfOverlay? {
-            if (!isPerfOverlayRequested(search)) return null
+        fun create(search: String): PerfOverlay? {
             val element = document.getElementById("fps-overlay") as? HTMLElement ?: return null
-            element.hidden = false
-            return PerfOverlay(element)
+            return PerfOverlay(element, isPerfOverlayRequested(search))
         }
     }
 }

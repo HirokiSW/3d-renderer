@@ -1,6 +1,7 @@
 package renderer.core
 
 import renderer.classifications.Updatable
+import renderer.constants.RenderMode
 import renderer.testutil.registerInlineModels
 import renderer.testutil.resetGlobalState
 import renderer.utility.Rng
@@ -104,6 +105,42 @@ class GameUpdateTest {
         assertNear(0.0, game.pov.pos.x)
         assertNear(20.0, game.pov.pos.y)
         assertNear(-70.0, game.pov.pos.z)
+    }
+
+    @Test
+    fun sceneApiSelectsSceneAndReportsNames() {
+        val game = Game()
+        assertEquals(listOf("SolarSystemScene", "TestScene"), game.sceneNames)
+        assertEquals(0, game.currentSceneIndex)
+        assertEquals(80.0, game.pov.speed)
+        assertEquals(-150.0, game.pov.pos.z)
+
+        game.selectScene(1)
+        assertEquals(1, game.currentSceneIndex)
+        assertEquals(10.0, game.pov.speed)
+        assertEquals(0.0, game.pov.pos.z)
+
+        game.selectScene(5)
+        game.selectScene(-1)
+        assertEquals(1, game.currentSceneIndex)
+
+        game.selectScene(0)
+        assertEquals(0, game.currentSceneIndex)
+        assertEquals(80.0, game.pov.speed)
+        assertEquals(-150.0, game.pov.pos.z)
+    }
+
+    @Test
+    fun renderModeApiAndNumberKeysShareTheSamePath() {
+        val game = Game()
+        game.setRenderMode(RenderMode.SMOOTH)
+        assertEquals(RenderMode.SMOOTH, RenderMode.current)
+        game.press(InputKey.NUM_3)
+        game.release(InputKey.NUM_3)
+        assertEquals(RenderMode.LIGHT, RenderMode.current)
+        game.press(InputKey.NUM_1)
+        game.release(InputKey.NUM_1)
+        assertEquals(RenderMode.WIREFRAME, RenderMode.current)
     }
 
     private fun assertNear(expected: Double, actual: Double) {

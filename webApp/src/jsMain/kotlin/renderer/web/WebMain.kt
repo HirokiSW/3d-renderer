@@ -34,6 +34,7 @@ private fun setElementHidden(id: String, hidden: Boolean) {
 
 fun main() {
     setElementHidden("error", true)
+    setElementHidden("controls", true)
     setElementHidden("loading", false)
     setElementText("loading", "Loading models...")
     setElementText("status", "")
@@ -79,16 +80,28 @@ fun main() {
                 game.update(0)
                 game.release(InputKey.NUM_6)
                 applyWebPose(game.pov, pose)
+                document.body?.asDynamic()?.classList?.add("harness")
             }
 
             val painter = CanvasPainter(canvas)
             val input = WebInput(game)
             input.attach()
-            val perfOverlay = PerfOverlay.createIfRequested(window.location.search)
-            val loop = WebLoop(game, canvas, painter, perfOverlay)
+            val perfOverlay = PerfOverlay.create(window.location.search)
+            val controls = ControlsUi(game, perfOverlay)
+            controls.attach()
+            val fixedViewport = if (harnessActive) ViewportSize(640, 360) else null
+            val loop = WebLoop(
+                game,
+                canvas,
+                painter,
+                perfOverlay,
+                fixedViewport = fixedViewport,
+                onAfterUpdate = { controls.sync() }
+            )
             loop.start()
 
             setElementHidden("loading", true)
+            setElementHidden("controls", false)
             val sceneName = if (harnessActive) "TestScene" else "SolarSystemScene"
             val renderedText = if (harnessActive) {
                 "Rendered $sceneName with ${mode.name} (pose: ${pose.name})"

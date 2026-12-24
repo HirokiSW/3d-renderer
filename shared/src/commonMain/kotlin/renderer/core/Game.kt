@@ -21,9 +21,13 @@ class Game {
     private val drawables = mutableListOf<Drawable>()
     internal val updatables = mutableListOf<Updatable>()
     private val buildables = mutableListOf<Buildable>()
+    val sceneNames: List<String> = listOf("SolarSystemScene", "TestScene")
     private val lights = mutableListOf<Light>()
     private var sceneIndex = 0
     private val allTris = mutableListOf<Triangle3D>()
+
+    val currentSceneIndex: Int
+        get() = sceneIndex
 
     init {
         buildables.add(SolarSystemScene(pov))
@@ -38,15 +42,39 @@ class Game {
     }
 
     fun press(key: InputKey) {
-        controller.press(key)
+        when (key) {
+            InputKey.NUM_1 -> setRenderMode(RenderMode.WIREFRAME)
+            InputKey.NUM_2 -> setRenderMode(RenderMode.SOLID)
+            InputKey.NUM_3 -> setRenderMode(RenderMode.LIGHT)
+            InputKey.NUM_4 -> setRenderMode(RenderMode.COLOR)
+            InputKey.NUM_5 -> setRenderMode(RenderMode.SMOOTH)
+            InputKey.NUM_6 -> Properties.NEXT_SCENE_REQUESTED = true
+            else -> controller.press(key)
+        }
     }
 
     fun release(key: InputKey) {
-        controller.release(key)
+        when (key) {
+            InputKey.NUM_1, InputKey.NUM_2, InputKey.NUM_3,
+            InputKey.NUM_4, InputKey.NUM_5, InputKey.NUM_6 -> { }
+            else -> controller.release(key)
+        }
     }
 
     fun releaseAll() {
         controller.releaseAll()
+    }
+
+    /** Selects a render mode. The keyboard mode keys (1-5) call the same function. */
+    fun setRenderMode(mode: RenderMode) {
+        RenderMode.switchTo(mode)
+    }
+
+    /** Loads the scene at [index] (resets the camera and rebuilds the scene). Out-of-range indexes are ignored. */
+    fun selectScene(index: Int) {
+        if (index !in buildables.indices) return
+        sceneIndex = index
+        loadScene()
     }
 
     fun update(elapsedMs: Int) {
@@ -83,7 +111,6 @@ class Game {
 
     private fun toggleScene() {
         Properties.NEXT_SCENE_REQUESTED = false
-        sceneIndex = (sceneIndex + 1) % buildables.size
-        loadScene()
+        selectScene((sceneIndex + 1) % buildables.size)
     }
 }

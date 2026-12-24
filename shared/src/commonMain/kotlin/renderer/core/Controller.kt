@@ -2,8 +2,8 @@ package renderer.core
 
 import renderer.constants.Direction
 import renderer.constants.Properties
-import renderer.constants.RenderMode
 
+/** Maps movement and look keys onto [pov]. Render mode and scene keys are handled by [Game]. */
 class Controller(val pov: Camera) {
     fun press(key: InputKey) {
         when (key) {
@@ -21,12 +21,8 @@ class Controller(val pov: Camera) {
             InputKey.UP    -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.DOWN else Direction.UP] = true
             InputKey.DOWN  -> pov.isRotating[if (Properties.INVERTED_PITCH) Direction.UP else Direction.DOWN] = true
 
-            InputKey.NUM_1 -> RenderMode.switchTo(RenderMode.WIREFRAME)
-            InputKey.NUM_2 -> RenderMode.switchTo(RenderMode.SOLID)
-            InputKey.NUM_3 -> RenderMode.switchTo(RenderMode.LIGHT)
-            InputKey.NUM_4 -> RenderMode.switchTo(RenderMode.COLOR)
-            InputKey.NUM_5 -> RenderMode.switchTo(RenderMode.SMOOTH)
-            InputKey.NUM_6 -> Properties.NEXT_SCENE_REQUESTED = true
+            InputKey.NUM_1, InputKey.NUM_2, InputKey.NUM_3,
+            InputKey.NUM_4, InputKey.NUM_5, InputKey.NUM_6 -> { }
         }
     }
 
