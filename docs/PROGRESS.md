@@ -336,3 +336,38 @@
   - `WebMain.kt` currently renders one frame only. S11 still needs the `requestAnimationFrame` loop, `WebInput`, loop timing (clamp 100 ms), scene/mode switching behavior, and blur/releaseAll handling; keep the dev hash/comparison path dev-only or optional.
   - Baseline comparison assets: `baseline/test_<pose>_<mode>.png` (fresh, 15 files), `baseline/solar_start_*.png`, `baseline/hashes.txt` and `baseline/motion.txt`. To run the comparison helper manually, serve a production distribution with `baseline/` copied beside `index.html` and open `#mode=3&pose=1&compare=1` (or use explicit `compare=<url>`). The dev hash pose names and vectors match `shared/src/jvmTest/kotlin/renderer/GoldenTest.kt`.
   - Existing JVM parity and the 25-test suite remain the regression check; no web tests were added (S10 acceptance is the browser comparison harness).
+
+## S11: Game loop, input, switching, resize (2026-12-24)
+- Result: done
+- Commits: `1e20e5d` `feat(web): game loop, input, scene switching, resize`, followed by a `docs: record S11 game loop progress` commit (both on `kmp-web`)
+- Verified:
+  - Added `webApp/src/jsMain/kotlin/renderer/web/WebLoop.kt`: `requestAnimationFrame` loop with elapsed `Int` ms from the rAF `Double` timestamp, clamped to `0..100` (`MAX_ELAPSED_MS = 100`), `game.update(elapsed)` then `game.render(painter)`; first frame after launch/resume uses elapsed 0; pending frame is cancelled and loop pauses while `document.hidden`, resumes on visible; `game.releaseAll()` on visibility loss; viewport updated on `resize` (not per frame) and on per-frame `devicePixelRatio` change; `game.setViewport(w, h)` only when internal size changes.
+  - Resolution policy (`computeViewportSize`): follows CSS canvas size x `devicePixelRatio` up to `PIXEL_BUDGET = 500_000` pixels, uniformly scaled down (aspect ratio preserved), e.g. 640x360 CSS at DPR 1 -> 640x360, 500px viewport -> 468x263, DPR 2 -> 942x530 (499,260 px).
+  - Added `webApp/src/jsMain/kotlin/renderer/web/WebInput.kt`: `KeyboardEvent.code` mapping for `KeyW/A/S/D`, `Space`, `ShiftLeft/ShiftRight`, `Arrow*`, `KeyQ/E`, `Digit1..Digit6`; `preventDefault()` on mapped keydown/keyup; listeners on `window`; `blur` calls `game.releaseAll()`.
+  - `WebMain.kt`: default startup is now `SolarSystemScene` with the live loop (desktop parity; S10 had a single fixed TestScene frame). S10 dev hash/compare path retained: `#pose` or `#compare` selects the placeholder TestScene and applies the pose, `#compare` runs the baseline PNG comparison, `#mode` alone sets the mode on the startup scene. Status text reflects startup/harness scene.
+  - `DevTools.kt`: added `poseSpecified` to `DevHashOptions` so `pose` triggers the TestScene harness; KDoc updated.
+  - `.\gradlew.bat :webApp:jsBrowserDistribution` -> BUILD SUCCESSFUL. `.\gradlew.bat :shared:jvmTest --rerun-tasks` -> BUILD SUCCESSFUL (25 tests, 0 failures, 0 errors). `.\gradlew.bat :shared:compileTestKotlinJs :jvmApp:build :jvmApp:installDist` -> BUILD SUCCESSFUL.
+  - Desktop smoke: launched `jvmApp\build\install\jvmApp\bin\jvmApp.bat`; stayed alive 6 s with empty stdout/stderr, then terminated.
+  - Headless Chrome 159 functional harness (production distribution served with `python -m http.server` + baseline folder, Node CDP): 55/55 checks passed:
+    - Startup `SolarSystemScene`/`SOLID` 640x360; rAF loop animates; 12 camera keys each move the TestScene camera on hold and stop on release.
+    - All 18 game key codes mapped and `preventDefault()`ed; unmapped `KeyZ` not prevented. On a scrollable 250px viewport, `Space` and `ArrowDown` left `scrollY = 0` while unmapped `PageDown` scrolled 194px.
+    - `Digit1..5` outputs match fresh `#mode=1..5` TestScene frames; `WIREFRAME`/`SOLID`/`LIGHT` distinct; SolarSystem all 5 modes render non-empty distinct frames.
+    - `Digit6` switches SolarSystem -> TestScene matching the TestScene default-pose frame (then static) and back to animated SolarSystem; current mode (`LIGHT`) persists across scene switch.
+    - Resize: 500x700 viewport DPR1 -> 468x263 internal; loop continues; DPR2 at 640 CSS -> 942x530 <= 500k budget; aspect ratio ~1.777; resize back restores 640x360. DPR change without resize event detected on next frame.
+    - Tab switch away/back (second CDP target): frame unchanged for 500 ms while hidden, animates again after return. Synthetic `blur` while holding W stopped the camera; re-press worked; tab switch while holding W left no stuck key after return.
+    - All 15 TestScene baseline comparisons (`#mode=1..5&pose=0..2&compare=1`) matched the S10 table (LIGHT/COLOR/SMOOTH 0 differing pixels/max channel diff 0; WIREFRAME/SOLID counts identical).
+    - Zero console/network errors across the functional suite excluding the known unrelated `/favicon.ico` 404.
+  - 5-minute soak (300 s, 931 interaction steps: mode keys, camera key pulses, scene switches, resize toggles every ~30 s, tab switch away/back every ~minute): 0 errors, 0 warnings.
+  - Independent reviewer subagent found no correctness, regression, edge-case, or contract issues.
+- Deviations from the plan:
+  - Acceptance says "3 scenes times 5 modes"; per S2 cleanup (global rule 10) only `SolarSystemScene` and `TestScene` exist. SolarSystem was verified on a live page with keys 1-5; TestScene was verified across all 5 modes x 3 poses via the 15 baseline comparisons.
+  - Default startup changed from S10's fixed TestScene frame to `SolarSystemScene` with the live loop for desktop parity; the S10 comparison behavior is preserved through `#pose`/`#compare`.
+  - Headless Chrome does not emit a `window` blur event when switching tabs (only `visibilitychange` to hidden); `blur` releaseAll was verified with a dispatched `blur` event, and tab-switch stuck-key safety via the visibility-hidden `releaseAll` path.
+  - DPR changes alone do not dispatch `resize` in headless Chrome, so the loop also checks `devicePixelRatio` per frame (value compare only; `setViewport` still only on actual size change).
+  - `/favicon.ico` 404 remains and is excluded from the console-error check (same as S10; favicon/polish is S16).
+- Open questions for the user: none
+- Notes for the next session:
+  - Web files now: `webApp/src/jsMain/kotlin/renderer/web/{WebMain, WebInput, WebLoop, CanvasPainter, DevTools}.kt`. `WebMain` attaches `WebInput`, starts `WebLoop`, defaults to `SolarSystemScene`; `#pose` or `#compare` keeps the TestScene baseline harness working.
+  - `WebLoop.kt` owns loop timing (`MAX_ELAPSED_MS = 100`), resize/DPR handling and `PIXEL_BUDGET = 500_000`; `CanvasPainter` still caches its `ImageData` and recreates it automatically when the canvas size changes. No per-frame DOM writes or `setViewport` calls unless size/DPR changes.
+  - S12 performance can build on this loop: SMOOTH at 640x360 runs on every rAF with no throttling; `?fps`/dev overlay and measurement are still to be added. S13 overlay should keep key handling on `window` and can use the existing `#status` only as initial text (currently set once at load / by the dev comparison).
+  - No shared/JVM code changed in S11; the 25 JVM tests remain the regression check. The `s11-functional.js` and `s11-soak.js` scripts lived in the temp folder only (not committed).
