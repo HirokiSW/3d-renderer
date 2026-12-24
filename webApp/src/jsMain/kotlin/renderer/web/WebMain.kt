@@ -13,9 +13,6 @@ import kotlin.js.Promise
 
 private external val console: dynamic
 
-private const val VIEWPORT_WIDTH = 640
-private const val VIEWPORT_HEIGHT = 360
-
 private fun fetchText(url: String): Promise<String> =
     window.fetch(url)
         .then { response ->
@@ -68,32 +65,41 @@ fun main() {
             val game = Game()
             val canvas = (document.getElementById("canvas") as? HTMLCanvasElement)
                 ?: throw IllegalStateException("Missing #canvas element")
-            canvas.width = VIEWPORT_WIDTH
-            canvas.height = VIEWPORT_HEIGHT
-            game.setViewport(VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
-
-            // Fresh Game starts on SolarSystemScene; key 6 advances to TestScene on update.
-            game.press(InputKey.NUM_6)
-            game.update(0)
-            game.release(InputKey.NUM_6)
 
             val options = parseDevHash(window.location.hash)
-            val pose = WEB_POSES[options.poseIndex]
-            applyWebPose(game.pov, pose)
             val mode = options.mode ?: RenderMode.current
             RenderMode.switchTo(mode)
 
+            // Default startup is SolarSystemScene like the desktop app. The dev pose/compare
+            // harness selects the placeholder TestScene and applies the requested pose.
+            val harnessActive = options.compareValue != null || options.poseSpecified
+            val pose = WEB_POSES[options.poseIndex]
+            if (harnessActive) {
+                game.press(InputKey.NUM_6)
+                game.update(0)
+                game.release(InputKey.NUM_6)
+                applyWebPose(game.pov, pose)
+            }
+
             val painter = CanvasPainter(canvas)
-            game.render(painter)
+            val input = WebInput(game)
+            input.attach()
+            val loop = WebLoop(game, canvas, painter)
+            loop.start()
 
             setElementHidden("loading", true)
+            val sceneName = if (harnessActive) "TestScene" else "SolarSystemScene"
+            val renderedText = if (harnessActive) {
+                "Rendered $sceneName with ${mode.name} (pose: ${pose.name})"
+            } else {
+                "Running $sceneName with ${mode.name}"
+            }
             setElementText(
                 "status",
-                "Loaded ${entries.size} models: ${counts.joinToString(", ")} | " +
-                    "Rendered TestScene with ${mode.name} (pose: ${pose.name})"
+                "Loaded ${entries.size} models: ${counts.joinToString(", ")} | $renderedText"
             )
             console.log("Game initialized with ${entries.size} models")
-            console.log("Rendered TestScene mode=${mode.name} pose=${pose.name}")
+            console.log(renderedText)
 
             val compareValue = options.compareValue
             if (compareValue != null) {

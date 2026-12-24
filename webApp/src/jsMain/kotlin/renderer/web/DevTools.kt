@@ -50,11 +50,14 @@ fun applyWebPose(camera: Camera, pose: WebPose) {
 /**
  * Dev-only URL hash options. Example: `#mode=3&pose=1` selects LIGHT (keys 1-5 map to
  * WIREFRAME, SOLID, LIGHT, COLOR, SMOOTH) and the `left_overview` pose (0-based; names also
- * accepted). `#compare=1` (or `#compare=<url>`) runs the baseline PNG comparison after rendering.
+ * accepted) on the placeholder TestScene. `#compare=1` (or `#compare=<url>`) also selects
+ * TestScene and runs the baseline PNG comparison after rendering. Without `pose`/`compare`, the
+ * game starts on SolarSystemScene with the loop running; `mode` alone only sets the render mode.
  */
 data class DevHashOptions(
     val mode: RenderMode? = null,
     val poseIndex: Int = 0,
+    val poseSpecified: Boolean = false,
     val compareValue: String? = null
 )
 
@@ -73,9 +76,10 @@ fun parseDevHash(hash: String): DevHashOptions {
         }
     }
     val mode = params["mode"]?.let { parseMode(it) }
-    val poseIndex = params["pose"]?.let { parsePose(it) } ?: 0
+    val poseValue = params["pose"]
+    val poseIndex = poseValue?.let { parsePose(it) } ?: 0
     val compareValue = params["compare"]?.let { value -> value.ifEmpty { "1" } }
-    return DevHashOptions(mode, poseIndex, compareValue)
+    return DevHashOptions(mode, poseIndex, poseValue != null, compareValue)
 }
 
 private fun parseMode(value: String): RenderMode? {
