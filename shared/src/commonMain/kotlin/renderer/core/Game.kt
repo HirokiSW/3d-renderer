@@ -23,6 +23,7 @@ class Game {
     private val buildables = mutableListOf<Buildable>()
     private val lights = mutableListOf<Light>()
     private var sceneIndex = 0
+    private val allTris = mutableListOf<Triangle3D>()
 
     init {
         buildables.add(SolarSystemScene(pov))
@@ -54,7 +55,7 @@ class Game {
     }
 
     fun render(painter: Painter) {
-        val allTris = mutableListOf<Triangle3D>()
+        allTris.clear()
         renderables.forEach { rdr -> allTris.addAll(rdr.trisToRender(pov)) }
         if (RenderMode.current >= RenderMode.LIGHT) {
             allTris.sortBy { it.viewDepth() }

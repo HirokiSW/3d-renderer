@@ -84,7 +84,8 @@ fun main() {
             val painter = CanvasPainter(canvas)
             val input = WebInput(game)
             input.attach()
-            val loop = WebLoop(game, canvas, painter)
+            val perfOverlay = PerfOverlay.createIfRequested(window.location.search)
+            val loop = WebLoop(game, canvas, painter, perfOverlay)
             loop.start()
 
             setElementHidden("loading", true)
