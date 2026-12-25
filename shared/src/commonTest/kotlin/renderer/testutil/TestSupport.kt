@@ -59,9 +59,10 @@ private val CUBE_OBJ = """
     f 1 2 6 5
 """.trimIndent()
 
-/** Registers small inline versions of the three model files required by [renderer.core.Game]. */
+/** Registers small inline versions of the four model files required by [renderer.core.Game]. */
 fun registerInlineModels() {
     ModelResources.register("low_poly_sphere.obj", CUBE_OBJ)
     ModelResources.register("ship.obj", CUBE_OBJ)
     ModelResources.register("planet_ring.obj", CUBE_OBJ)
+    ModelResources.register("cube.obj", CUBE_OBJ)
 }
