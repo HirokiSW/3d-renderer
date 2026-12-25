@@ -75,3 +75,37 @@ Decision (plan S9 item 3): the single source copy of the OBJ models lives at `sh
 - `webApp` uses `js(IR)` with `browser()`, `binaries.executable()` and `outputFileName = "renderer.js"`. `src/jsMain/resources/` holds `index.html` (640x360 canvas, loading/error/status elements, relative `style.css` and `renderer.js` URLs) and `style.css`.
 - `WebMain.kt` fetches `models/index.txt`, then fetches all `models/<name>` files in parallel (`Promise.all` over `fetch`), parses each with `Mesh3D.parseOBJ` to print its triangle count to the console, registers the text with `ModelResources`, and only then constructs `Game`. Missing/failed fetches show the error element and hide the loading message. `renderer.Hello.kt` was removed now that `WebMain.kt` no longer uses it (S7/S8 dead-code decision).
 - Verified: `webApp/build/dist/js/productionExecutable/` contains `index.html`, `style.css`, `renderer.js`, `renderer.js.map`, `models/index.txt` and the three `.obj` files; dev server and a static server under `/sub/` both log `low_poly_sphere.obj: 80`, `planet_ring.obj: 2304`, `ship.obj: 98` triangles and `Game initialized with 3 models`.
+
+## S15: CI and deployment (2026-12-25)
+
+### Workflow (`.github/workflows/deploy-pages.yml`)
+
+- Triggers: `push` to `master` and `kmp-web`, `pull_request`, and `workflow_dispatch`. Pull requests run the test job only (no web build, artifact upload or deploy).
+- `build` job (ubuntu-latest): checkout, Temurin JDK 21, `gradle/actions/setup-gradle@v6`, `./gradlew :shared:jvmTest --console=plain`, then on non-PR events `./gradlew :webApp:jsBrowserDistribution --console=plain` and `actions/upload-pages-artifact@v5` with `webApp/build/dist/js/productionExecutable`.
+- `deploy` job (separate job, no checkout/build): `needs: build`, runs only for non-PR pushes to `master`/`kmp-web`, uses the `github-pages` environment and `actions/deploy-pages@v5`. A failing test fails `build` and skips `deploy` because the artifact is never uploaded.
+- Concurrency: `pages` group for deploy runs (`cancel-in-progress: false`), per-PR group for pull requests so a PR run does not cancel or wait behind a Pages deployment.
+- Action versions checked against GitHub releases on 2026-12-25: `actions/checkout` latest `v7.0.1`, `actions/setup-java` `v6.3.0`, `gradle/actions` `v6.5.0`, `actions/upload-pages-artifact` `v5.0.1`, `actions/deploy-pages` `v5.0.1`; the workflow uses the `v7`, `v6`, `v6`, `v5`, `v5` tags.
+
+### JDK and caching checks (official docs, fetched 2026-12-25)
+
+- Gradle 8.14.3 compatibility matrix: Gradle 8.14.3 runs on JVM 8-24; Java 21 requires Gradle 8.5+, Java 23 requires 8.10+, Java 24 requires 8.14+. CI's Temurin 21 runs Gradle 8.14.3, and local JDK 23.0.1 is also supported.
+- Kotlin docs "Configure a Gradle project": KGP `2.3.10` fully supports Gradle `7.6.3-9.0.0` (our wrapper is 8.14.3). The same page says the `kotlin-multiplatform` plugin in Kotlin 2.5.0 requires Gradle 8.14+; our 8.14.3 satisfies that too.
+- `gradle/actions/setup-gradle@v6` docs: saving/restoring Gradle build state in the GitHub Actions cache is enabled by default (default `enhanced` cache provider, free for public repositories; `basic` is the open-source `actions/cache` wrapper). By default it only saves cache entries from the default branch, so the workflow sets `cache-read-only` to save on `master` and `kmp-web` while pull requests restore only.
+- GitHub Pages docs "GitHub Pages limits": published site up to 1 GB, deploy timeout 10 minutes, 100 GB/month soft bandwidth, 10 builds/hour soft limit does not apply to custom GitHub Actions workflows. Repository `/environments` shows the `github-pages` environment has no protection rules or deployment branch policy, so pushes from `kmp-web` can deploy before the merge to `master`.
+
+### Cloudflare Pages fallback
+
+Official Cloudflare Pages limits fetched 2026-12-25: Free plan 500 builds/month (1 concurrent build, 20 min build timeout), 20,000 files per site, 25 MiB per file; `_headers` supports up to 100 rules (2,000 characters per line). Direct Upload uses Wrangler (`wrangler pages deploy <build-output-directory>`) or drag-and-drop; the Direct Upload docs (updated 2026-11-30) now say to use Workers Static Assets for new static sites/CLI deployments.
+
+To move hosting to Cloudflare Pages, keep the `build` job (checkout, JDK 21, Gradle cache, `:shared:jvmTest`, `:webApp:jsBrowserDistribution`, and the artifact produced by the build step) and change only the `deploy` job:
+
+1. Create a Cloudflare Pages project with Direct Upload (no Git integration needed).
+2. In the `build` job, replace the `actions/upload-pages-artifact@v5` step with a plain artifact upload (e.g. `actions/upload-artifact@v4`) of `webApp/build/dist/js/productionExecutable`.
+3. In the `deploy` job, download that artifact (e.g. `actions/download-artifact@v4`) and replace `actions/deploy-pages@v5` with a Wrangler upload: `npx wrangler pages deploy <downloaded-productionExecutable> --project-name=<project>` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The build output folder uses relative URLs, so it works from a `*.pages.dev` root or sub-path.
+4. Remove the `github-pages` environment and `pages: write`/`id-token: write` permissions from the deploy job. Cloudflare Pages also supports a `_headers` file if COOP/COEP headers are ever needed.
+
+Do not use Cloudflare's Git integration build image directly: it has no JDK/Gradle toolchain, so the Gradle build should stay in GitHub Actions as above.
+
+### Merge note
+
+S15 does not merge `kmp-web` into `master`; the plan requires the user's approval first. The workflow already accepts pushes to `master`, so after the merge (or a fast-forward/merge commit on `master`) the default-branch push will run tests, build and deploy without workflow changes.
