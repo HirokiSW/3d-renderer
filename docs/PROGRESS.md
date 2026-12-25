@@ -591,3 +591,22 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
   - Release `v1.0` is tagged on the S16 progress commit; live site serves the updated metadata, favicon files and social preview with no `/favicon.ico` 404. Remaining work is the unscheduled post-v1 backlog in plan section 8 (double update loop retune, parsed-mesh cache, remove unused `Drawable`/`drawables`, per-mode resolution, rasterized WIREFRAME/SOLID, wasmJs comparison, Web Worker/OffscreenCanvas, textures/UVs).
   - New assets live in `webApp/src/jsMain/resources/` (`favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `social-preview.png`); README screenshots in `docs/screenshots/`. No renderer/shared code changed in S16 (30 tests unchanged).
   - Temp-only verification scripts (not committed): `s16-capture.js`, `s16-og.js`, `s16-icons.js`, `s16-smoke.js`, `s16-live.js` in `C:\Users\watan\AppData\Local\Temp\opencode`.
+
+### Post-S16 follow-up: display-focused README and favicon removal (2026-12-25)
+- Result: done (user request after reviewing the S16 README and favicons)
+- Commits: `35e647d` `chore(web): remove favicons`, `f15e71c` `docs: trim README to a project showcase`, followed by `docs: record post-S16 README trim` (on `kmp-web`, pushed to `origin`).
+- Change:
+  - User decisions: the README is a **project showcase**, not a clone/developer guide; remove the favicon logo; drop the "No WebGL…" sentence, the `INVERTED_PITCH`/focus paragraph, dev-only URL options, Performance, Known limits and Project history/deployment sections; keep Architecture to only the three packages (`shared`, `jvmApp`, `webApp`) plus the `docs/ARCHITECTURE.md` link (no diagram/frame flow); trim Build and run to just the desktop and web run commands; remove internal session/test/CI/port details and the Documentation list.
+  - `webApp/src/jsMain/resources/`: deleted `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`; removed the three icon `<link>` tags from `index.html` (title, description, theme-color, canonical, Open Graph/Twitter metadata and `social-preview.png` kept); `docs/ARCHITECTURE.md` resources listing updated.
+  - `README.md`: rewritten as a compact showcase — live URL, CI/license badges, description, desktop + phone screenshots, showcase feature list, keyboard/touch controls table, three-package architecture + architecture link, minimal run commands (`./gradlew :jvmApp:run`, `./gradlew :webApp:jsBrowserDevelopmentRun`, Windows note, JDK 17+), MIT license.
+- Verified:
+  - `.\gradlew.bat :webApp:jsBrowserDistribution` -> BUILD SUCCESSFUL; dist contains no favicon files and `index.html` has 0 icon links; `social-preview.png` still present.
+  - `s14-overlay.js` regression harness -> ALL CHECKS PASSED on the new dist.
+  - Push run `51760577365` (`f15e71c`) -> Success (`build` + `deploy`). Live `https://hirokisw.github.io/3d-renderer/` serves the new 6215-byte `index.html` with 0 icon links and all app/model/social assets 200; the removed icon paths and the browser-default `/favicon.ico` now return 404 as expected because no favicon is declared.
+- Deviations:
+  - Kept the top CI/license badges, Open Graph/Twitter metadata and `social-preview.png` share card (not a favicon/logo); remove on request.
+  - Removing all favicon links restores the browser-default `/favicon.ico` 404 (the only network error on the live page). A blank `<link rel="icon" href="data:,">` could silence it without showing a logo if desired.
+- Open questions for the user: none (badges and social share card kept by default; user can ask to remove them)
+- Notes for the next session:
+  - User asked that future README/design decisions be prompted to them explicitly before editing; the README is showcase-only and should not include session names, test counts, deployment details or developer instructions beyond minimal run commands.
+  - `webApp/src/jsMain/resources/` now has `index.html`, `style.css`, `social-preview.png` only; `v1.0` tag still points at S16 commit `4b732b4` (post-tag follow-ups `35e647d`, `f15e71c` plus this record).
