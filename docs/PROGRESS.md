@@ -634,3 +634,20 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
 - Notes for the next session:
   - New model is `shared/src/commonMain/resources/models/cube.obj`; new entities are `RotatingCube` and `MovingCube`. TestScene now animates continuously, so any harness expecting a static TestScene frame must account for motion (the golden/compare harness renders after `update(0)` and remains exact).
   - README remains showcase-only; prompt the user on README design/structure decisions before unrequested changes.
+
+### Post-S16 follow-up: README copy cleanup (2026-12-25)
+- Result: done (user asked for zero hyphens / AI style patterns, reviewer subagent, no tests)
+- Commits: `d549483` `docs: rewrite README in plain prose`, followed by `docs: record post-S16 README copy cleanup` (on `kmp-web`, pushed to `origin`).
+- Change:
+  - Rewrote `README.md` in plain prose: removed all prose hyphens, en/em dashes, markdown tables and bold label lead-ins. Replaced compounds such as z-buffer, per-pixel, low-poly, near-plane, screen-space, hand-written, platform-neutral and on-screen with plain wording; controls became `*` bullets and screenshots use centered HTML image blocks.
+  - Title is `# 3d renderer`; live demo is a plain `[Live demo](...)` link. All facts, models, scenes, modes, controls, architecture notes, commands and license remain intact.
+  - Literal hyphens remain only inside URLs and repository/asset filenames (`3d-renderer`, `deploy-pages.yml`, `desktop-smooth.png`, `desktop-wireframe.png`, `touch-phone.png`, badge URL).
+- Verified:
+  - `Select-String -Path README.md -Pattern "[-–—]"` reports only URL, screenshot path and clone command lines; zero prose/heading/alt-text hyphens or dashes. `git diff --check` clean.
+  - No builds or tests run, per user request (README only).
+  - Independent reviewer: no correctness/factual regressions; flagged the one bold `**Live demo:**` label as AI-ish and suggested capitalizing render mode labels, both applied before commit.
+- Deviations / decisions:
+  - "Zero hyphens" applied to all prose, headings, alt text and visible link text; literal URL/path/shell hyphens kept because they are repo names and asset filenames. Markdown table separators removed so no `---` syntax remains.
+- Open questions for the user: none
+- Notes for the next session:
+  - README headings/structure remain showcase only; prompt before unrequested design changes.
