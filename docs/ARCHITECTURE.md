@@ -33,8 +33,7 @@ A short map of the codebase. The full session-by-session history and decisions l
 │   └── src/jsMain/
 │       ├── kotlin/renderer/web/       WebMain, WebLoop, WebInput, CanvasPainter,
 │       │                              ControlsUi, TouchControls, PerfOverlay, DevTools
-│       └── resources/                 index.html, style.css, favicon.svg, favicon-32x32.png,
-│                                      apple-touch-icon.png, social-preview.png
+│       └── resources/                 index.html, style.css, social-preview.png
 ├── baseline/                        golden hashes, motion baseline, visual reference PNGs
 ├── docs/                            PROGRESS, BASELINE, TOOLCHAIN, PERFORMANCE, ARCHITECTURE
 └── .github/workflows/deploy-pages.yml  tests -> web build -> GitHub Pages deploy
