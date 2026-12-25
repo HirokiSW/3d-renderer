@@ -674,3 +674,20 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
 - Notes for the next session:
   - Release tag `v1.1` is on the final commit; `kmp-web` is pushed and deployed with the cube favicon. Favicon preview scratch files were removed from `build/favicon-preview/`; temp check scripts stay outside the repo.
   - `docs/PROGRESS.md` remains the historical log; current operating references are `docs/ARCHITECTURE.md`, `docs/BASELINE.md`, `docs/PERFORMANCE.md` and `docs/TOOLCHAIN.md`.
+
+### Branch rename: master to jvm-original (2026-12-25)
+- Result: done
+- Commits: `1486d27` `chore(ci): rename master trigger to jvm-original` (on `kmp-web`, pushed to `origin`).
+- Change:
+  - Renamed local and remote branch `master` → `jvm-original`; both point at the same frozen SHA `a3a01a7` (`docs: record S0 baseline progress`). Remote `master` deleted. `origin/HEAD` remains `kmp-web`.
+  - Updated `.github/workflows/deploy-pages.yml`: push branches, `cache-read-only` condition and `deploy` condition now reference `jvm-original`/`kmp-web` instead of `master`.
+  - Updated `docs/TOOLCHAIN.md`: trigger list, deploy condition, cache note and merge decision now reference `jvm-original` instead of `master`.
+- Verified:
+  - `git branch -vv` shows local `jvm-original` at `a3a01a7` tracking `origin/jvm-original`; `origin/HEAD -> origin/kmp-web`.
+  - `git branch -r` shows only `origin/jvm-original` and `origin/kmp-web`; remote `master` is gone.
+- Deviations / decisions:
+  - No CI check for `jvm-original` since it is the frozen pre-KMP JVM branch with no tests and no web app; CI continues to run on `kmp-web`.
+  - Historical `master` mentions inside `docs/PROGRESS.md` session records are intentionally left as-is.
+- Open questions for the user: none
+- Notes for the next session:
+  - Branch rename complete; `kmp-web` remains the default/deploy branch at `1486d27`.
