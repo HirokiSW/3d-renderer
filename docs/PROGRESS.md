@@ -651,3 +651,26 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
 - Open questions for the user: none
 - Notes for the next session:
   - README headings/structure remain showcase only; prompt before unrequested design changes.
+
+### Post-S16 follow-up: stale cleanup, cube favicon, and v1.1 tag (2026-12-25)
+- Result: done
+- Commits: `e86ca20` `chore(renderer): remove unused color constants`, `cf672c6` `docs: refresh stale baseline and scene notes`, `5b54208` `feat(web): add grayscale cube favicon`, followed by `docs: record release cleanup and v1.1 progress` (tag `v1.1` points at this final commit; all on `kmp-web`, pushed to `origin` with the tag).
+- Change:
+  - Deleted the unused `Color.DARK_GRAY`, `Color.RED`, `Color.BLUE` and `Color.PINK` constants.
+  - Rewrote `docs/BASELINE.md` as the current baseline reference: current scene composition, cube baseline counts, current capture sequence, hash encoding, motion baseline and 32-test suite. Removed stale S0/S2/S8 material about the old placeholder scene, removed `Flashlight`, `Canvas.updatePositions`, `tools/BaselineDump.kt` and 25-test counts; history stays in this file and git tags.
+  - Marked `docs/PERFORMANCE.md` as an S12 snapshot with the 25-test count tied to measurement time and current suite noted as 32 tests; corrected its placeholder wording. Removed stale `placeholder TestScene` comments in `WebMain.kt` and `DevTools.kt`.
+  - Added `webApp/src/jsMain/resources/favicon.svg`: a slightly rotated (`-8` degrees) grayscale cube on a dark rounded tile, users approved the preview first. Linked it from `index.html` as a relative SVG icon and updated the `docs/ARCHITECTURE.md` resource list.
+  - User confirmed both desktop and real phone behavior were already tested; no committed web test target added. Kept `jvmTest` as the shared pixel regression guard (golden hashes and motion baseline) because `commonTest` does not pin exact rendered output.
+- Verified:
+  - `.\gradlew.bat :webApp:jsBrowserDistribution :shared:jvmTest :shared:compileTestKotlinJs --console=plain` -> BUILD SUCCESSFUL; 32 tests in 9 suites, 0 failures/errors. `jvmApp:build` also passed in the preceding combined verification run.
+  - Distribution contains `favicon.svg`; `index.html` has `<link rel="icon" type="image/svg+xml" href="favicon.svg">`.
+  - Local headless Chrome check (`s18-favicon.js`, temp only): `favicon.svg` requested 200 with `image/svg+xml`, relative link, 4 models loaded (`cube.obj` 12 triangles), canvas 942x530, no `/favicon.ico` request and 0 console/page/network errors.
+  - Push run `51772480570` (`5b54208`) completed `success` (build + deploy). Live check confirmed the page contains the relative icon link and `https://hirokisw.github.io/3d-renderer/favicon.svg` returns 200 with `image/svg+xml` and the approved SVG content.
+  - CI run for the final progress commit verified after push before tagging.
+- Deviations / decisions:
+  - Added a new annotated tag `v1.1` instead of moving `v1.0`; `v1.0` remains unchanged.
+  - The full local S17 comparison harness was not rerun after the favicon change because only the HTML head and an unused icon asset changed; the focused favicon browser check and CI tests were run instead.
+- Open questions for the user: none
+- Notes for the next session:
+  - Release tag `v1.1` is on the final commit; `kmp-web` is pushed and deployed with the cube favicon. Favicon preview scratch files were removed from `build/favicon-preview/`; temp check scripts stay outside the repo.
+  - `docs/PROGRESS.md` remains the historical log; current operating references are `docs/ARCHITECTURE.md`, `docs/BASELINE.md`, `docs/PERFORMANCE.md` and `docs/TOOLCHAIN.md`.
