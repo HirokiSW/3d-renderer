@@ -15,10 +15,6 @@ data class Color(val red: Int, val green: Int, val blue: Int) {
         val BLACK = Color(0, 0, 0)
         val GRAY = Color(128, 128, 128)
         val LIGHT_GRAY = Color(192, 192, 192)
-        val DARK_GRAY = Color(64, 64, 64)
-        val RED = Color(255, 0, 0)
         val GREEN = Color(0, 255, 0)
-        val BLUE = Color(0, 0, 255)
-        val PINK = Color(255, 175, 175)
     }
 }
