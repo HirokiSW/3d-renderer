@@ -21,18 +21,20 @@ through a small platform-neutral `Painter` interface.
 
 ## Features
 
-- **One shared renderer, two targets.** Kotlin Multiplatform codebase running as a JVM Swing
-  desktop app and a Kotlin/JS browser app with Canvas 2D.
+- **One shared renderer core.** Renderer math and processing — matrix transforms, clipping,
+  culling, rasterization, lighting and the framebuffer — live in the shared Kotlin Multiplatform
+  module and are used by both the JVM desktop app and the web app.
 - **Five render modes:** `WIREFRAME` (outlines), `SOLID` (flat fill + outline), `LIGHT` (z-buffer
   lighting over the default fill colour), `COLOR` (z-buffer lighting with each mesh's colour) and
   `SMOOTH` (per-pixel, perspective-correct lighting).
 - **Software 3D pipeline:** matrix transforms, backface culling, near-plane and screen-space
   clipping, depth sorting and a z-buffer rasterizer.
 - **OBJ models:** parser with vertex-normal computation, quad triangulation and degenerate-face
-  skipping, loading `ship.obj`, `planet_ring.obj` and `low_poly_sphere.obj`.
+  skipping, loading `ship.obj`, `planet_ring.obj`, `low_poly_sphere.obj` and `cube.obj`.
 - **Lighting:** ambient, directional, point lights with range falloff and spot lights.
 - **Scenes:** `SolarSystemScene` (sun, eight planets, Saturn's ring, an orbiting ship and 100
-  background stars) and `TestScene` (a low-poly sphere with three lights).
+  background stars) and `TestScene` (a low-poly sphere, a rotating cube and a moving cube with
+  three lights).
 - **Controls:** keyboard and an on-screen touch overlay with movement pad, elevation, roll,
   drag-to-look, collapsible menu and fullscreen.
 

@@ -14,7 +14,7 @@ A short map of the codebase. The full session-by-session history and decisions l
 │       │   ├── math/                  Vector3, Matrix4, Plane
 │       │   ├── mesh/                  Mesh3D (OBJ loader/parser), Triangle3D
 │       │   ├── core/                  Camera, Controller, Game, InputKey, Light
-│       │   ├── entity/                Planet, PlanetRing, Ship, Star
+│       │   ├── entity/                Planet, PlanetRing, Ship, Star, RotatingCube, MovingCube
 │       │   ├── scene/                 SolarSystemScene, TestScene
 │       │   ├── utility/               Projector, Clipper, ZBuffer, Rng
 │       │   ├── constants/             Screen, Perspective, RenderMode, Properties, LightType, Direction
@@ -97,8 +97,8 @@ object ModelResources {
    feeds drag deltas through `Camera.look(dx, dy)`. Keys `1`-`5` call `Game.setRenderMode`; key `6`
    sets `Properties.NEXT_SCENE_REQUESTED`, handled at the start of the next `Game.update`.
 2. **Update**: `Game.update(elapsedMs)` toggles the scene if requested and runs each `Updatable`
-   once (`Camera` is first in the list; then scene entities such as planets, ring, ship). Elapsed
-   time is clamped to `0..100` ms by the platform loop.
+   once (`Camera` is first in the list; then scene entities such as planets, ring, ship and cubes).
+   Elapsed time is clamped to `0..100` ms by the platform loop.
 3. **Render**: `Game.render(painter)` collects triangles from every `Renderable`
    (`Mesh3D.trisToRender`):
    - `Projector.transform` builds world-space triangles and transforms vertex normals.
@@ -140,7 +140,7 @@ object ModelResources {
 ## Model asset pipeline
 
 There is one copy of each OBJ file: `shared/src/commonMain/resources/models/` (`ship.obj`,
-`planet_ring.obj`, `low_poly_sphere.obj`).
+`planet_ring.obj`, `low_poly_sphere.obj`, `cube.obj`).
 
 - **JVM**: `shared` resources land in `shared-jvm.jar`; `jvmApp`'s `generateModelIndex` task scans
   the real files and writes `models/index.txt` into `jvmApp` resources. `JvmModelResources` reads
@@ -161,7 +161,7 @@ building a `Game`, and seed `Rng.random` for deterministic `SolarSystemScene` re
 
 - `commonTest` covers OBJ parsing, math, clipping, update timing/motion, render determinism, colour
   modes and the scene/render-mode API. It runs on JVM and compiles for JS.
-- `jvmTest` compares the SHA-256 of raw `ZBuffer.pixels` for the placeholder `TestScene` at three
+- `jvmTest` compares the SHA-256 of raw `ZBuffer.pixels` for `TestScene` at three
   poses in `LIGHT`, `COLOR` and `SMOOTH` against `baseline/hashes.txt`, and checks the motion
   baseline in `baseline/motion.txt`. See [`BASELINE.md`](BASELINE.md).
 

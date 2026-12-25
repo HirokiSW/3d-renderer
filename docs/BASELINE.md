@@ -68,6 +68,15 @@ byte-identical between runs.
 > historical S0 teapot PNGs (historical copies remain only at tag
 > `jvm-baseline`); see `docs/PROGRESS.md` (S10).
 
+> **Post-S16 update (2026-12-25):** `TestScene` now renders a rotating cube at `(0, 0, 10)`, a
+> moving cube at `(5, 0, 10)` (oscillating along x) and the low-poly sphere at `(10, 0, 10)`, using
+> the added `cube.obj` model. `baseline/hashes.txt` (9 entries) and all 15
+> `baseline/test_<pose>_<mode>.png` files were re-captured with the same golden sequence (seeded
+> `Rng = Random(0)`, 640x360, 3 poses x 5 modes, `update(0)` so the cubes are at their initial
+> state) and the same naming/encoding. Non-zero pixel counts are 3493 (`default`, bbox x 302-526,
+> y 159-198), 765 (`left_overview`, bbox x 284-371, y 166-191) and 8291 (`right_close`, bbox
+> x 264-617, y 158-226); web-vs-JVM comparisons match exactly for `LIGHT`/`COLOR`/`SMOOTH`.
+
 ## How the frames were generated
 
 - The tool sets `Screen.WIDTH = 640`, `Screen.HEIGHT = 360`, and
