@@ -518,3 +518,9 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
   - Web markup now has `#game-shell`, `#menu-toggle`, `#fullscreen-toggle`, `#control-row`, `#rotate-hint`, and roll IDs `touch-roll-left`/`touch-roll-right` (Q/E); touch visibility/layout uses `body.touch-enabled` plus `body.menu-open`. Desktop control IDs and harness behavior are unchanged.
   - Fullscreen is best-effort one-tap fullscreen + landscape lock; unsupported browsers hide the button and rely on the full-viewport fallback + rotate hint. PWA metadata was not added.
   - Temp-only harness scripts (not committed): `s14-overlay.js`, `s14-fs-probe.js` in `C:\Users\watan\AppData\Local\Temp\opencode`. S15 (CI/deployment) and S16 (README) remain.
+
+### Post-S14 follow-up: remove drag-to-look hint (2026-12-25)
+- Result: done (user requested after phone review)
+- Commit: `dcfbeb9` `chore(web): remove drag-to-look hint` (on `kmp-web`, pushed and deployed)
+- Change: removed the `<p class="touch-hint">Drag the view to look around.</p>` message from `index.html` and the unused `.touch-hint` CSS rule from `style.css`. The movement pad and Up/Down stay pinned bottom-left/bottom-right via `justify-content: space-between`.
+- Verified: `.\gradlew.bat :webApp:jsBrowserDistribution` -> BUILD SUCCESSFUL; `s14-overlay.js` **67/67 checks passed**; GitHub Actions run for `dcfbeb9` completed successfully and the live page HTML/CSS contain no hint text or rule.
