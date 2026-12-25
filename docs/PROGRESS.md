@@ -610,3 +610,27 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
 - Notes for the next session:
   - User asked that future README/design decisions be prompted to them explicitly before editing; the README is showcase-only and should not include session names, test counts, deployment details or developer instructions beyond minimal run commands.
   - `webApp/src/jsMain/resources/` now has `index.html`, `style.css`, `social-preview.png` only; `v1.0` tag still points at S16 commit `4b732b4` (post-tag follow-ups `35e647d`, `f15e71c` plus this record).
+
+### Post-S16 follow-up: rotating/moving cubes in TestScene and README feature update (2026-12-25)
+- Result: done (user request after reviewing the showcase README)
+- Commits: `9cb8f2e` `feat(renderer): add rotating and moving cubes to TestScene`, `8c2cdaa` `docs: update feature list for cube scene and shared core`, followed by `docs: record post-S16 cube scene follow-up` (all on `kmp-web`, pushed to `origin`).
+- Change:
+  - Added `shared/src/commonMain/resources/models/cube.obj` (plain `v`/`f` OBJ like the existing models, 24 vertices / 6 quads for flat face normals, 12 parsed triangles; header comment explains the per-face vertices). Both model index tasks pick it up automatically (4 models on JVM/web).
+  - `TestScene`: sphere stays at `(10, 0, 10)`; new `RotatingCube` at `(0, 0, 10)` directly ahead of the default camera (blue, scale 0.75, `rotSpeed = 1.2` rad/s around tilted axis `(0.4, 1.0, 0.25)`); new `MovingCube` at `(5, 0, 10)` left of the sphere in the same row (orange, scale 0.75, `speed = 1.0` rad/s, `±1.5` x oscillation). New entity classes `RotatingCube` (`mesh.spin`) and `MovingCube` (sinusoidal x position) added to `renderer.entity` and `updatables`.
+  - `registerInlineModels` now also registers inline `cube.obj`; new `CubeEntityTest` (2 tests) covers spin advancement and x oscillation.
+  - Refreshed `baseline/hashes.txt` (9 entries) and all 15 `baseline/test_<pose>_<mode>.png` with the unchanged golden sequence (`Rng = Random(0)`, 640x360, 3 poses x 5 modes, `update(0)` = initial static state). Updated `docs/BASELINE.md` with a Post-S16 note (new non-zero counts 3493 / 765 / 8291; bboxes).
+  - `README.md`: replaced "One shared renderer, two targets." with "One shared renderer core." explaining that renderer math and processing live in the shared Kotlin Multiplatform module and are used by the JVM desktop app and the web app (no "two targets"); added `cube.obj` to the OBJ models bullet; `TestScene` bullet now says low-poly sphere, rotating cube and moving cube with three lights. `docs/ARCHITECTURE.md` updated for the new entities, `cube.obj`, and TestScene wording.
+- Verified:
+  - `.\gradlew.bat :shared:jvmTest --rerun-tasks :shared:compileTestKotlinJs :jvmApp:build :jvmApp:installDist :webApp:jsBrowserDistribution --console=plain` -> BUILD SUCCESSFUL; **32 tests** in 9 suites, 0 failures/errors/skipped (30 previous + 2 new `CubeEntityTest`); new shared files have no JVM/browser/DOM imports. JVM/web resource lists include `cube.obj`.
+  - Desktop installed app alive after 5 s process-level smoke.
+  - Headless Chrome 159 local dist (`s17-check.js`, temp): console logs `Model cube.obj: 12 triangles` and `Game initialized with 4 models`; all 15 web-vs-baseline comparisons pass, with `LIGHT`/`COLOR`/`SMOOTH` at all 3 poses exact `0 / 230400 pixels differ (0%), max channel difference 0` (WIREFRAME/SOLID differ only by the known web-vs-AWT line rasterization, max channel 255). Animation over 1.8 s: rotating-cube region, moving-cube region and full frame change across snapshots while the sphere region hash stays identical. Only network error is the expected `/favicon.ico` 404 (no favicon declared per prior request).
+  - Visual inspection of refreshed baseline PNGs (SMOOTH/SOLID/WIREFRAME at default, left_overview and right_close) and a live browser frame: three objects in one row, rotating cube centered, moving cube between it and the sphere.
+  - Independent reviewer: no correctness bugs, regressions or missing pieces. Low observation (duplicated per-face cube vertices) confirmed intentional for flat normals; optional cube.obj comment adopted; `PROGRESS.md` entry added after review as planned.
+- Deviations / decisions:
+  - "Immediate front" interpreted as directly ahead of the default camera at `(0, 0, 10)`; "left of it (same row as the sphere)" as `(5, 0, 10)` with the moving cube oscillating along x. Cube side length 2 scaled to 0.75; flat-shaded OBJ uses per-face vertices so SMOOTH lighting keeps crisp faces.
+  - Golden hashes and baseline PNGs necessarily changed because TestScene content changed; capture method, naming and encoding are unchanged.
+  - README edit limited to the user's explicit request (feature lines + factual scene/model list); other README sections unchanged.
+- Open questions for the user: none
+- Notes for the next session:
+  - New model is `shared/src/commonMain/resources/models/cube.obj`; new entities are `RotatingCube` and `MovingCube`. TestScene now animates continuously, so any harness expecting a static TestScene frame must account for motion (the golden/compare harness renders after `update(0)` and remains exact).
+  - README remains showcase-only; prompt the user on README design/structure decisions before unrequested changes.
