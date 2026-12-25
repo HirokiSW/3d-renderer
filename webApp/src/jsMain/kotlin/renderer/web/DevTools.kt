@@ -50,7 +50,7 @@ fun applyWebPose(camera: Camera, pose: WebPose) {
 /**
  * Dev-only URL hash options. Example: `#mode=3&pose=1` selects LIGHT (keys 1-5 map to
  * WIREFRAME, SOLID, LIGHT, COLOR, SMOOTH) and the `left_overview` pose (0-based; names also
- * accepted) on the placeholder TestScene. `#compare=1` (or `#compare=<url>`) also selects
+ * accepted) on the TestScene. `#compare=1` (or `#compare=<url>`) also selects
  * TestScene and runs the baseline PNG comparison after rendering. Without `pose`/`compare`, the
  * game starts on SolarSystemScene with the loop running; `mode` alone only sets the render mode.
  */

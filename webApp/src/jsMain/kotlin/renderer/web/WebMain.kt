@@ -72,7 +72,7 @@ fun main() {
             RenderMode.switchTo(mode)
 
             // Default startup is SolarSystemScene like the desktop app. The dev pose/compare
-            // harness selects the placeholder TestScene and applies the requested pose.
+            // harness selects TestScene and applies the requested pose.
             val harnessActive = options.compareValue != null || options.poseSpecified
             val pose = WEB_POSES[options.poseIndex]
             if (harnessActive) {

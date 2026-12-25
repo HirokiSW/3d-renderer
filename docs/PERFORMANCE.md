@@ -1,4 +1,6 @@
-# Performance report (S12: Performance)
+# Performance report (S12 snapshot)
+
+> This document is the S12 measurement record from 2026-12-24, with the S13 layout update appended below. The 25-test count in the verification sections describes the suite at measurement time; the current suite has 32 tests. The live web default is now the responsive layout described in the S13 update.
 
 Date: 2026-12-24. Branch: `kmp-web`. Scene: `SolarSystemScene` in `SMOOTH` mode (default startup, fixed default pose).
 
@@ -138,7 +140,7 @@ As expected, 4x CPU throttling makes this software-rendered headless run fall we
 
 ## Deviations from the older plan wording
 
-- Scene scope follows the locked S12 pre-decisions: **`SolarSystemScene` only** for performance measurement. The plan's older mention of `SolarSystemScene` and `MountainsScene` / three scenes is stale after S2 cleanup (only `SolarSystemScene` and placeholder `TestScene` exist); `TestScene` was not benchmarked here (it is covered by golden/functional parity checks).
+- Scene scope follows the locked S12 pre-decisions: **`SolarSystemScene` only** for performance measurement. The plan's older mention of `SolarSystemScene` and `MountainsScene` / three scenes is stale after S2 cleanup (only `SolarSystemScene` and `TestScene` exist; `TestScene` was a placeholder at measurement time and now has the cube scene); `TestScene` was not benchmarked here (it is covered by golden/functional parity checks).
 - The 960x540 run is labeled **"960x540 CSS / 500k-capped"** at internal 942x530 per pre-decisions; no budget increase and no uncapped diagnostic was performed.
 - The pixel budget cap and typed-array blit fast path were already implemented in S11; S12 verified them rather than re-implementing them. The only new runtime performance change after baseline was the shared allocation/range optimization, measured as one logical change; intermediate per-fix measurements for the pre-existing items were not applicable.
 - The S12 overlay is minimal and dev-only (`?fps`), with no CI performance gate; a polished overlay UI and optional FPS toggle remain S13 work.
