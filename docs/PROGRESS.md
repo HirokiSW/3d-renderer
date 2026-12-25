@@ -546,3 +546,8 @@ These decisions were agreed with the user before S13 (Overlay UI) starts. Follow
   - Workflow: `.github/workflows/deploy-pages.yml`; `build` runs `:shared:jvmTest` then `:webApp:jsBrowserDistribution` + Pages artifact upload (non-PR), `deploy` is a separate job with `actions/deploy-pages@v5`. Docs: `docs/TOOLCHAIN.md` has the S15 section with JDK/caching/hosting checks and the Cloudflare Pages fallback.
   - Live URL verified: `https://hirokisw.github.io/3d-renderer/` (relative URLs, all models 200, hard refresh works); only remaining network 404 is `/favicon.ico`, planned for S16 polish.
   - S16 remains README/launch polish (and user approval/license); `baseline/` and shared tests unchanged (30 tests).
+
+### Post-S15 decision: keep `master` frozen, make `kmp-web` default (2026-12-25)
+- Result: done (user decision after S15 review)
+- Change: user chose not to merge `kmp-web` into `master` and to keep `master` as the pre-KMP branch. Changed the GitHub default branch from `master` to `kmp-web` via the repository settings API; verified with `git ls-remote --symref origin HEAD` -> `ref: refs/heads/kmp-web HEAD`. `master` was not modified (it still holds the original JVM app plus S0 additive baseline commit; tag `jvm-baseline` is the untouched original commit). `docs/TOOLCHAIN.md` S15 merge note updated to record this decision; the workflow continues to deploy from `kmp-web` pushes. The workflow's `master` trigger remains harmlessly (no workflow file exists on `master`).
+- Verified: default branch `kmp-web`; S15 acceptance checks remain valid; only known `/favicon.ico` 404 remains for S16.

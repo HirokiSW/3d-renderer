@@ -108,4 +108,4 @@ Do not use Cloudflare's Git integration build image directly: it has no JDK/Grad
 
 ### Merge note
 
-S15 does not merge `kmp-web` into `master`; the plan requires the user's approval first. The workflow already accepts pushes to `master`, so after the merge (or a fast-forward/merge commit on `master`) the default-branch push will run tests, build and deploy without workflow changes.
+User decision (2026-12-25): do not merge `kmp-web` into `master`. `master` stays frozen as the pre-KMP JVM branch (original app plus S0 additive baseline commit; the untouched original commit is tag `jvm-baseline`). `kmp-web` is the active deploy branch and was made the GitHub default branch (`git ls-remote --symref origin HEAD` -> `ref: refs/heads/kmp-web HEAD`). Live deployments are driven by pushes to `kmp-web`; the workflow's `master` trigger is retained harmlessly (the workflow file does not exist on `master`) in case the decision changes later.
