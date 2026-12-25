@@ -1,15 +1,16 @@
-name: Deploy web demo to GitHub Pages
+name: CI and Pages deployment
 
 on:
   push:
-    branches: [kmp-web]
+    branches: [master, kmp-web]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pull-request-{0}', github.ref) || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -27,17 +28,26 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Save the cache on the deploy branches; pull requests restore only.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/kmp-web' }}
+
+      - name: Run tests
+        run: ./gradlew :shared:jvmTest --console=plain
 
       - name: Build web distribution
+        if: github.event_name != 'pull_request'
         run: ./gradlew :webApp:jsBrowserDistribution --console=plain
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: webApp/build/dist/js/productionExecutable
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/kmp-web')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
