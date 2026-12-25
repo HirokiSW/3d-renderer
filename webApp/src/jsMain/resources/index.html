@@ -2,54 +2,67 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>3d-renderer</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main>
-        <canvas id="canvas" width="640" height="360" aria-label="3D renderer output"></canvas>
-        <p id="loading">Loading models...</p>
-        <p id="error" role="alert" hidden></p>
-        <section id="controls" aria-label="Controls" hidden>
-            <div class="control-row">
-                <div class="control-group" role="group" aria-label="Render mode">
-                    <button type="button" id="mode-wireframe" aria-pressed="false" aria-keyshortcuts="1">Wireframe</button>
-                    <button type="button" id="mode-solid" aria-pressed="false" aria-keyshortcuts="2">Solid</button>
-                    <button type="button" id="mode-light" aria-pressed="false" aria-keyshortcuts="3">Light</button>
-                    <button type="button" id="mode-color" aria-pressed="false" aria-keyshortcuts="4">Color</button>
-                    <button type="button" id="mode-smooth" aria-pressed="false" aria-keyshortcuts="5">Smooth</button>
+        <div id="game-shell" class="game-shell">
+            <canvas id="canvas" width="640" height="360" aria-label="3D renderer output"></canvas>
+            <p id="loading">Loading models...</p>
+            <p id="error" role="alert" hidden></p>
+            <section id="controls" aria-label="Controls" hidden>
+                <div class="overlay-top">
+                    <button type="button" id="touch-roll-left" class="touch-btn touch-roll" aria-label="Roll left" aria-keyshortcuts="Q">&#8634;</button>
+                    <div class="overlay-menu">
+                        <div class="overlay-menu-bar">
+                            <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="control-row">Menu</button>
+                            <button type="button" id="fullscreen-toggle" aria-pressed="false" aria-label="Toggle fullscreen">Fullscreen</button>
+                        </div>
+                        <div id="control-row" class="control-row">
+                            <div class="control-group" role="group" aria-label="Render mode">
+                                <button type="button" id="mode-wireframe" aria-pressed="false" aria-keyshortcuts="1">Wireframe</button>
+                                <button type="button" id="mode-solid" aria-pressed="false" aria-keyshortcuts="2">Solid</button>
+                                <button type="button" id="mode-light" aria-pressed="false" aria-keyshortcuts="3">Light</button>
+                                <button type="button" id="mode-color" aria-pressed="false" aria-keyshortcuts="4">Color</button>
+                                <button type="button" id="mode-smooth" aria-pressed="false" aria-keyshortcuts="5">Smooth</button>
+                            </div>
+                            <div class="control-group">
+                                <label for="scene-select">Scene</label>
+                                <select id="scene-select" aria-keyshortcuts="6"></select>
+                            </div>
+                            <button type="button" id="fps-toggle" aria-pressed="false" aria-label="Show FPS overlay">FPS</button>
+                        </div>
+                    </div>
+                    <button type="button" id="touch-roll-right" class="touch-btn touch-roll" aria-label="Roll right" aria-keyshortcuts="E">&#8635;</button>
                 </div>
-                <div class="control-group">
-                    <label for="scene-select">Scene</label>
-                    <select id="scene-select" aria-keyshortcuts="6"></select>
+                <p id="rotate-hint" class="rotate-hint">Rotate phone to landscape for the best view.</p>
+                <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+                    <div class="touch-pad" role="group" aria-label="Move">
+                        <button type="button" id="touch-forward" class="touch-btn pad-north" aria-label="Move forward">&#9650;</button>
+                        <button type="button" id="touch-left" class="touch-btn pad-west" aria-label="Move left">&#9664;</button>
+                        <button type="button" id="touch-right" class="touch-btn pad-east" aria-label="Move right">&#9654;</button>
+                        <button type="button" id="touch-back" class="touch-btn pad-south" aria-label="Move backward">&#9660;</button>
+                    </div>
+                    <p class="touch-hint">Drag the view to look around.</p>
+                    <div class="touch-elevation" role="group" aria-label="Move up or down">
+                        <button type="button" id="touch-up" class="touch-btn" aria-label="Move up">Up</button>
+                        <button type="button" id="touch-down" class="touch-btn" aria-label="Move down">Down</button>
+                    </div>
                 </div>
-                <button type="button" id="fps-toggle" aria-pressed="false" aria-label="Show FPS overlay">FPS</button>
-            </div>
-            <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
-                <div class="touch-pad" role="group" aria-label="Move">
-                    <button type="button" id="touch-forward" class="touch-btn pad-north" aria-label="Move forward">&#9650;</button>
-                    <button type="button" id="touch-left" class="touch-btn pad-west" aria-label="Move left">&#9664;</button>
-                    <button type="button" id="touch-right" class="touch-btn pad-east" aria-label="Move right">&#9654;</button>
-                    <button type="button" id="touch-back" class="touch-btn pad-south" aria-label="Move backward">&#9660;</button>
-                </div>
-                <div class="touch-elevation" role="group" aria-label="Move up or down">
-                    <button type="button" id="touch-up" class="touch-btn" aria-label="Move up">Up</button>
-                    <button type="button" id="touch-down" class="touch-btn" aria-label="Move down">Down</button>
-                </div>
-                <p class="touch-hint">Drag the view to look around.</p>
-            </div>
-            <p id="status" role="status" aria-live="polite" hidden></p>
-            <ul class="legend" aria-label="Keyboard controls">
-                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>
-                <li><kbd>Space</kbd><kbd>Shift</kbd> up / down</li>
-                <li><kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd> look</li>
-                <li><kbd>Q</kbd><kbd>E</kbd> roll</li>
-                <li><kbd>1</kbd>&ndash;<kbd>5</kbd> render mode</li>
-                <li><kbd>6</kbd> next scene</li>
-            </ul>
-        </section>
-        <div id="fps-overlay" aria-hidden="true" hidden></div>
+                <p id="status" role="status" aria-live="polite" hidden></p>
+                <ul class="legend" aria-label="Keyboard controls">
+                    <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>
+                    <li><kbd>Space</kbd><kbd>Shift</kbd> up / down</li>
+                    <li><kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd> look</li>
+                    <li><kbd>Q</kbd><kbd>E</kbd> roll</li>
+                    <li><kbd>1</kbd>&ndash;<kbd>5</kbd> render mode</li>
+                    <li><kbd>6</kbd> next scene</li>
+                </ul>
+            </section>
+            <div id="fps-overlay" aria-hidden="true" hidden></div>
+        </div>
     </main>
     <script src="renderer.js"></script>
 </body>

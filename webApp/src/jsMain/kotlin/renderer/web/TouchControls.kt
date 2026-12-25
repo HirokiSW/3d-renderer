@@ -13,6 +13,20 @@ import renderer.core.InputKey
 /** Radians of camera rotation per CSS pixel of drag-to-look movement. */
 internal const val TOUCH_LOOK_SENSITIVITY = 0.005
 
+/** True when the browser exposes a touch pointer (phone/tablet/emulation). */
+internal fun isTouchCapable(): Boolean {
+    val navigator = window.navigator.asDynamic()
+    val maxTouchPoints = (navigator.maxTouchPoints as? Number)?.toInt() ?: 0
+    if (maxTouchPoints > 0) return true
+    val matches = window.asDynamic().matchMedia("(pointer: coarse)").matches as? Boolean
+    return matches == true
+}
+
+/** Switches the page to the touch overlay layout. */
+internal fun enableTouchUi() {
+    document.body?.asDynamic()?.classList?.add("touch-enabled")
+}
+
 /**
  * Touch controls: an on-screen movement pad (forward/back/strafe/elevation buttons) that presses
  * the same [InputKey]s as the keyboard, plus drag-to-look on the canvas using pointer events.
@@ -34,7 +48,9 @@ internal class TouchControls(
         "touch-left" to InputKey.A,
         "touch-right" to InputKey.D,
         "touch-up" to InputKey.SPACE,
-        "touch-down" to InputKey.SHIFT
+        "touch-down" to InputKey.SHIFT,
+        "touch-roll-left" to InputKey.Q,
+        "touch-roll-right" to InputKey.E
     )
 
     private val resetAll: () -> Unit = {
@@ -148,15 +164,4 @@ internal class TouchControls(
         return { release() }
     }
 
-    private fun enableTouchUi() {
-        document.body?.asDynamic()?.classList?.add("touch-enabled")
-    }
-
-    private fun isTouchCapable(): Boolean {
-        val navigator = window.navigator.asDynamic()
-        val maxTouchPoints = (navigator.maxTouchPoints as? Number)?.toInt() ?: 0
-        if (maxTouchPoints > 0) return true
-        val matches = window.asDynamic().matchMedia("(pointer: coarse)").matches as? Boolean
-        return matches == true
-    }
 }

@@ -33,6 +33,7 @@ private fun setElementHidden(id: String, hidden: Boolean) {
 }
 
 fun main() {
+    if (isTouchCapable()) enableTouchUi()
     setElementHidden("error", true)
     setElementHidden("controls", true)
     setElementHidden("status", true)
