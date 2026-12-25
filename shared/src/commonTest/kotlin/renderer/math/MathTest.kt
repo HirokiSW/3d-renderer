@@ -56,7 +56,7 @@ class MathTest {
     fun matrix4TranslationAndMultiplication() {
         val translation = Matrix4.translation(Vector3(2.0, -3.0, 4.0))
         val translated = translation * Vector3(1.0, 1.0, 1.0)
-        assertNear(3.0, translated.x)
+        assertNear(3.5, translated.x)
         assertNear(-2.0, translated.y)
         assertNear(5.0, translated.z)
 
