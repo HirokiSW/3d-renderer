@@ -80,9 +80,9 @@ Decision (plan S9 item 3): the single source copy of the OBJ models lives at `sh
 
 ### Workflow (`.github/workflows/deploy-pages.yml`)
 
-- Triggers: `push` to `master` and `kmp-web`, `pull_request`, and `workflow_dispatch`. Pull requests run the test job only (no web build, artifact upload or deploy).
+- Triggers: `push` to `jvm-original` and `kmp-web`, `pull_request`, and `workflow_dispatch`. Pull requests run the test job only (no web build, artifact upload or deploy).
 - `build` job (ubuntu-latest): checkout, Temurin JDK 21, `gradle/actions/setup-gradle@v6`, `./gradlew :shared:jvmTest --console=plain`, then on non-PR events `./gradlew :webApp:jsBrowserDistribution --console=plain` and `actions/upload-pages-artifact@v5` with `webApp/build/dist/js/productionExecutable`.
-- `deploy` job (separate job, no checkout/build): `needs: build`, runs only for non-PR pushes to `master`/`kmp-web`, uses the `github-pages` environment and `actions/deploy-pages@v5`. A failing test fails `build` and skips `deploy` because the artifact is never uploaded.
+- `deploy` job (separate job, no checkout/build): `needs: build`, runs only for non-PR pushes to `jvm-original`/`kmp-web`, uses the `github-pages` environment and `actions/deploy-pages@v5`. A failing test fails `build` and skips `deploy` because the artifact is never uploaded.
 - Concurrency: `pages` group for deploy runs (`cancel-in-progress: false`), per-PR group for pull requests so a PR run does not cancel or wait behind a Pages deployment.
 - Action versions checked against GitHub releases on 2026-12-25: `actions/checkout` latest `v7.0.1`, `actions/setup-java` `v6.3.0`, `gradle/actions` `v6.5.0`, `actions/upload-pages-artifact` `v5.0.1`, `actions/deploy-pages` `v5.0.1`; the workflow uses the `v7`, `v6`, `v6`, `v5`, `v5` tags.
 
@@ -90,8 +90,8 @@ Decision (plan S9 item 3): the single source copy of the OBJ models lives at `sh
 
 - Gradle 8.14.3 compatibility matrix: Gradle 8.14.3 runs on JVM 8-24; Java 21 requires Gradle 8.5+, Java 23 requires 8.10+, Java 24 requires 8.14+. CI's Temurin 21 runs Gradle 8.14.3, and local JDK 23.0.1 is also supported.
 - Kotlin docs "Configure a Gradle project": KGP `2.3.10` fully supports Gradle `7.6.3-9.0.0` (our wrapper is 8.14.3). The same page says the `kotlin-multiplatform` plugin in Kotlin 2.5.0 requires Gradle 8.14+; our 8.14.3 satisfies that too.
-- `gradle/actions/setup-gradle@v6` docs: saving/restoring Gradle build state in the GitHub Actions cache is enabled by default (default `enhanced` cache provider, free for public repositories; `basic` is the open-source `actions/cache` wrapper). By default it only saves cache entries from the default branch, so the workflow sets `cache-read-only` to save on `master` and `kmp-web` while pull requests restore only.
-- GitHub Pages docs "GitHub Pages limits": published site up to 1 GB, deploy timeout 10 minutes, 100 GB/month soft bandwidth, 10 builds/hour soft limit does not apply to custom GitHub Actions workflows. Repository `/environments` shows the `github-pages` environment has no protection rules or deployment branch policy, so pushes from `kmp-web` can deploy before the merge to `master`.
+- `gradle/actions/setup-gradle@v6` docs: saving/restoring Gradle build state in the GitHub Actions cache is enabled by default (default `enhanced` cache provider, free for public repositories; `basic` is the open-source `actions/cache` wrapper). By default it only saves cache entries from the default branch, so the workflow sets `cache-read-only` to save on `jvm-original` and `kmp-web` while pull requests restore only.
+- GitHub Pages docs "GitHub Pages limits": published site up to 1 GB, deploy timeout 10 minutes, 100 GB/month soft bandwidth, 10 builds/hour soft limit does not apply to custom GitHub Actions workflows. Repository `/environments` shows the `github-pages` environment has no protection rules or deployment branch policy, so pushes from `kmp-web` can deploy without a merge.
 
 ### Cloudflare Pages fallback
 
@@ -108,4 +108,4 @@ Do not use Cloudflare's Git integration build image directly: it has no JDK/Grad
 
 ### Merge note
 
-User decision (2026-12-25): do not merge `kmp-web` into `master`. `master` stays frozen as the pre-KMP JVM branch (original app plus S0 additive baseline commit; the untouched original commit is tag `jvm-baseline`). `kmp-web` is the active deploy branch and was made the GitHub default branch (`git ls-remote --symref origin HEAD` -> `ref: refs/heads/kmp-web HEAD`). Live deployments are driven by pushes to `kmp-web`; the workflow's `master` trigger is retained harmlessly (the workflow file does not exist on `master`) in case the decision changes later.
+User decision (2026-12-25): do not merge `kmp-web` into `jvm-original`. `jvm-original` (previously `master`, renamed 2026-12-25) stays frozen as the pre-KMP JVM branch (original app plus S0 additive baseline commit; the untouched original commit is tag `jvm-baseline`). `kmp-web` is the active deploy branch and is the GitHub default branch (`git ls-remote --symref origin HEAD` -> `ref: refs/heads/kmp-web HEAD`). Live deployments are driven by pushes to `kmp-web`; the workflow's `jvm-original` trigger is retained harmlessly (the workflow file does not exist on `jvm-original`) in case the decision changes later.

@@ -2,7 +2,7 @@ name: CI and Pages deployment
 
 on:
   push:
-    branches: [master, kmp-web]
+    branches: [jvm-original, kmp-web]
   pull_request:
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           # Save the cache on the deploy branches; pull requests restore only.
-          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/kmp-web' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/jvm-original' && github.ref != 'refs/heads/kmp-web' }}
 
       - name: Run tests
         run: ./gradlew :shared:jvmTest --console=plain
@@ -47,7 +47,7 @@ jobs:
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/kmp-web')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/jvm-original' || github.ref == 'refs/heads/kmp-web')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
